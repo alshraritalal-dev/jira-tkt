@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<base target="_top">
+<title>Jira Ticket Tracking - Agent Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --bg: #07141b;
+  --card: #0d2029;
+  --accent: #34d399;
+  --accent-2: #38bdf8;
+  --danger: #f87171;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --text: #ecfeff;
+  --muted: #8bb0bb;
+  --border: rgba(148, 184, 199, 0.18);
+  --panel-glow: 0 22px 48px rgba(3, 10, 14, 0.32);
+}
+
+/* Important utility to ensure JS toggles actually hide/show elements */
+.hidden {
+  display: none !important;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Manrope', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(circle at top left, rgba(52, 211, 153, 0.15), transparent 28%),
+    radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 24%),
+    linear-gradient(180deg, rgba(7, 20, 27, 0.98), rgba(7, 20, 27, 1));
+}
+
+.container {
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: 20px 20px 100px;
+  width: 100%;
+}
+
+.header-title,
+.counter-value,
+.counter-title,
+.action-btn,
+.save-btn,
+.modal-header h2 {
+  font-family: 'Space Grotesk', 'Manrope', Arial, sans-serif;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 300px;
+}
+
+.user-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #0066ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 20px;
+  color: white;
+  box-shadow: 0 5px 15px rgba(0, 229, 255, 0.3);
+  flex-shrink: 0;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--text);
+}
+
+.user-role {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.header-center {
+  text-align: center;
+  flex: 1;
+}
+
+.header-title {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text);
+}
+
+.welcome-text {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.header-right {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 300px;
+  justify-content: flex-end;
+}
+
+.search-input {
+  padding: 12px 16px;
+  padding-left: 40px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14px;
+  min-width: 200px;
+  max-width: 300px;
+  transition: all 0.2s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%238a93a6' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 14px center;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.2);
+}
+
+/* Dashboard Counters */
+.dashboard-counters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.counter-card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  min-height: 110px;
+}
+
+.counter-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.counter-card.pending {
+  border-left: 4px solid var(--warning);
+}
+
+.counter-card.resolved {
+  border-left: 4px solid var(--success);
+}
+
+.counter-card.closed {
+  border-left: 4px solid var(--accent);
+}
+
+.counter-card.total {
+  border-left: 4px solid #8b5cf6;
+}
+
+.counter-card.pending.has-overdue {
+  border-left: 4px solid var(--danger) !important;
+  animation: pulse-counter 2s infinite;
+}
+
+@keyframes pulse-counter {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.counter-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.counter-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.counter-icon.pending {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--warning);
+}
+
+.counter-icon.resolved {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--success);
+}
+
+.counter-icon.closed {
+  background: rgba(0, 229, 255, 0.15);
+  color: var(--accent);
+}
+
+.counter-icon.total {
+  background: rgba(139, 92, 246, 0.15);
+  color: #8b5cf6;
+}
+
+.counter-title {
+  font-size: 13px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.counter-value {
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 5px;
+  color: var(--text);
+}
+
+.overdue-indicator {
+  font-size: 12px;
+  color: var(--danger);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+/* Action Buttons */
+.action-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 20px 0 30px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, var(--success), #059669);
+  color: white;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.action-btn.secondary {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  color: white;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+.action-btn.accent {
+  background: linear-gradient(135deg, var(--accent), #0066ff);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 229, 255, 0.3);
+}
+
+/* Table */
+.table-container {
+  background: var(--card);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-bottom: 40px;
+  overflow-x: auto;
+  min-height: 400px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1400px;
+}
+
+th {
+  padding: 16px 14px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 2px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  min-width: 100px;
+}
+
+td {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  min-width: 100px;
+}
+
+tbody tr {
+  transition: all 0.2s;
+  min-height: 70px;
+}
+
+tbody tr:hover {
+  background: rgba(0, 229, 255, 0.03);
+}
+
+/* Status Colors */
+.status-Pending {
+  background: rgba(245, 158, 11, 0.08);
+  border-left: 4px solid var(--warning);
+}
+
+.status-Resolved {
+  background: rgba(16, 185, 129, 0.08);
+  border-left: 4px solid var(--success);
+}
+
+.status-Closed {
+  background: rgba(0, 229, 255, 0.08);
+  border-left: 4px solid var(--accent);
+}
+
+.status-Pending.overdue-ticket {
+  background: rgba(239, 68, 68, 0.1) !important;
+  border-left: 4px solid var(--danger) !important;
+  position: relative;
+}
+
+/* Overdue Badge */
+.overdue-badge {
+  position: absolute;
+  left: -25px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--danger);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+  z-index: 2;
+  animation: blink-overdue 1.5s infinite;
+}
+
+@keyframes blink-overdue {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* Form Elements */
+textarea, select {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+
+textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+
+select {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238a93a6' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 30px;
+}
+
+textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.2);
+}
+
+.overdue-select {
+  border-color: var(--danger) !important;
+  background: rgba(239, 68, 68, 0.1) !important;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Jira Links */
+.jira-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.jira-link:hover {
+  color: #00b4d8;
+  text-decoration: underline;
+}
+
+/* Save Button */
+.save-btn {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  padding: 14px 24px;
+  background: linear-gradient(135deg, var(--accent), #0066ff);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  z-index: 100;
+  transition: all 0.3s ease;
+}
+
+.save-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+.save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* No Tickets Message */
+.no-tickets {
+  text-align: center;
+  padding: 60px 30px;
+  color: var(--muted);
+  background: var(--card);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin: 30px 0;
+}
+
+.no-tickets i {
+  font-size: 48px;
+  margin-bottom: 20px;
+  color: var(--accent);
+  opacity: 0.5;
+}
+
+.no-tickets h3 {
+  font-size: 24px;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+
+.no-tickets p {
+  font-size: 15px;
+  margin-bottom: 25px;
+  color: var(--muted);
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.refresh-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, var(--accent), #0066ff);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 229, 255, 0.3);
+  margin: 10px auto 0;
+}
+
+.refresh-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 229, 255, 0.4);
+}
+
+.refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Loader */
+.loader {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 15, 26, 0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  backdrop-filter: blur(5px);
+}
+
+.loader.hidden {
+  display: none;
+}
+
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  border-top: 3px solid var(--accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 90px;
+  right: 30px;
+  background: var(--card);
+  color: var(--accent);
+  padding: 16px 20px;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: 0.3s;
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 500;
+  font-size: 14px;
+  min-width: 250px;
+  max-width: 300px;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Customer Search Modal */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(11, 15, 26, 0.98);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+  backdrop-filter: blur(12px);
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-box {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 30px;
+  width: 100%;
+  max-width: 900px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+}
+
+.modal-header {
+  text-align: center;
+  margin-bottom: 25px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.modal-header p {
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.modal-input-group {
+  margin-bottom: 25px;
+}
+
+.modal-input-group label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: var(--text);
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-input {
+  width: 100%;
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 15px;
+  transition: all 0.3s;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+  padding-top: 25px;
+  border-top: 1px solid var(--border);
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 14px 20px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.modal-btn.close {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.modal-btn.primary {
+  background: linear-gradient(135deg, var(--accent), #0066ff);
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 229, 255, 0.3);
+}
+
+.modal-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.25);
+}
+
+.search-results {
+  margin-top: 25px;
+  border-top: 1px solid var(--border);
+  padding-top: 25px;
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border);
+}
+
+.no-results {
+  text-align: center;
+  padding: 50px 20px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 10px;
+  border: 1px dashed var(--border);
+}
+
+.no-results i {
+  font-size: 48px;
+  margin-bottom: 20px;
+  opacity: 0.5;
+  color: var(--accent);
+}
+
+.no-results h4 {
+  font-size: 20px;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+
+.no-results p {
+  font-size: 14px;
+  max-width: 400px;
+  line-height: 1.6;
+  margin: 0 auto;
+}
+
+.logout-btn {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.logout-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Modal-local loader */
+.modal-loader {
+  position: absolute;
+  inset: 0;
+  background: rgba(11,15,26,0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  z-index: 10050;
+}
+
+.modal-loader.hidden {
+  display: none;
+}
+
+.modal-spinner {
+  width: 38px;
+  height: 38px;
+  border: 3px solid rgba(255,255,255,0.12);
+  border-top: 3px solid var(--accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .dashboard-counters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+  .header-center {
+    order: 1;
+    text-align: left;
+    width: 100%;
+  }
+  .header-right {
+    order: 2;
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .user-profile {
+    order: 3;
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 15px 15px 80px;
+  }
+  .action-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .action-btn {
+    justify-content: center;
+  }
+  .modal-box {
+    padding: 20px;
+  }
+  .modal-actions {
+    flex-direction: column;
+  }
+}
+
+.header,
+.dashboard-counters,
+.action-bar,
+.table-container,
+.modal-box,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+.header {
+  background: linear-gradient(135deg, rgba(13, 32, 41, 0.95), rgba(9, 24, 31, 0.88));
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 22px 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--panel-glow);
+}
+
+.header-title {
+  font-size: 32px;
+  letter-spacing: 0;
+}
+
+.dashboard-counters {
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.counter-card,
+.table-container,
+.modal-box {
+  background: linear-gradient(180deg, rgba(13, 32, 41, 0.94), rgba(11, 27, 35, 0.96));
+  border: 1px solid var(--border);
+  box-shadow: var(--panel-glow);
+}
+
+.counter-card {
+  border-radius: 22px;
+}
+
+.counter-card:hover {
+  transform: translateY(-6px);
+}
+
+.counter-icon {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 14px 26px rgba(0,0,0,0.25);
+}
+
+.action-bar {
+  background: linear-gradient(135deg, rgba(13, 32, 41, 0.88), rgba(9, 24, 31, 0.8));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 14px;
+  gap: 12px;
+  margin-bottom: 16px;
+  box-shadow: var(--panel-glow);
+}
+
+.workspace-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(12, 28, 36, 0.9), rgba(8, 22, 28, 0.88));
+  box-shadow: var(--panel-glow);
+}
+
+.status-pills,
+.workspace-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.status-pill,
+.control-select,
+.workspace-meta {
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03);
+  color: var(--text);
+  min-height: 42px;
+}
+
+.status-pill {
+  padding: 0 16px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.status-pill.active {
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.24), rgba(56, 189, 248, 0.18));
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+.control-select {
+  padding: 0 16px;
+}
+
+.workspace-meta {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.search-input,
+.logout-btn,
+.action-btn,
+textarea,
+select {
+  border-color: var(--border);
+}
+
+.save-btn {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #07232f;
+  border-radius: 16px;
+  box-shadow: 0 16px 34px rgba(52, 211, 153, 0.24);
+}
+
+.table-container {
+  border-radius: 22px;
+  padding: 18px;
+}
+
+#ticketsTable thead th {
+  background: rgba(255,255,255,0.02);
+  color: #c8edf1;
+}
+
+#ticketsTable tbody tr:hover {
+  background: rgba(52, 211, 153, 0.05);
+}
+
+@media (max-width: 480px) {
+  .dashboard-counters {
+    grid-template-columns: 1fr;
+  }
+  .counter-card {
+    padding: 15px;
+  }
+  .header-title {
+    font-size: 22px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="user-profile">
+      <div class="user-circle" id="userCircle">AG</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">Agent Name</div>
+        <div class="user-role" id="userRole">Agent</div>
+      </div>
+    </div>
+    <div class="header-center">
+      <div class="header-title">
+        <i class="fas fa-ticket-alt"></i> My Tickets
+      </div>
+      <div class="welcome-text" id="welcomeText">Welcome back!</div>
+    </div>
+    <div class="header-right">
+        <input type="text" 
+        class="search-input" 
+        id="globalSearch" 
+        placeholder="Search tickets..."
+        oninput="handleGlobalSearchInput()">
+      <button class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Dashboard Counters -->
+  <div class="dashboard-counters">
+    <div class="counter-card pending" onclick="filterByStatus('Pending')">
+      <div class="counter-header">
+        <div class="counter-icon pending">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div>
+          <div class="counter-title">Pending</div>
+          <div class="counter-value" id="pendingCount">0</div>
+          <div class="overdue-indicator" id="overdueIndicator" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i> <span id="overdueCount">0</span> overdue
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="counter-card resolved" onclick="filterByStatus('Resolved')">
+      <div class="counter-header">
+        <div class="counter-icon resolved">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div>
+          <div class="counter-title">Resolved</div>
+          <div class="counter-value" id="resolvedCount">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="counter-card closed" onclick="filterByStatus('Closed')">
+      <div class="counter-header">
+        <div class="counter-icon closed">
+          <i class="fas fa-archive"></i>
+        </div>
+        <div>
+          <div class="counter-title">Closed</div>
+          <div class="counter-value" id="closedCount">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="counter-card total" onclick="filterByStatus('ALL')">
+      <div class="counter-header">
+        <div class="counter-icon total">
+          <i class="fas fa-ticket-alt"></i>
+        </div>
+        <div>
+          <div class="counter-title">Total</div>
+          <div class="counter-value" id="totalCount">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="action-bar">
+    <button class="action-btn secondary" onclick="openCustomerSearch()">
+      <i class="fas fa-search"></i> Customer / Jira Search
+    </button>
+    <button class="action-btn primary" type="button" onclick="openNewTicketForm()">
+      <i class="fas fa-plus"></i> New Ticket
+    </button>
+    <button class="action-btn accent" onclick="refreshTickets()" id="refreshBtn">
+      <i class="fas fa-sync-alt"></i> Refresh
+    </button>
+  </div>
+
+  <div class="workspace-strip">
+    <div class="status-pills">
+      <button class="status-pill active" data-status-filter="ALL" onclick="setAgentStatusFilter('ALL')">All</button>
+      <button class="status-pill" data-status-filter="Pending" onclick="setAgentStatusFilter('Pending')">Pending</button>
+      <button class="status-pill" data-status-filter="ATTENTION" onclick="setAgentStatusFilter('ATTENTION')">Needs Action</button>
+      <button class="status-pill" data-status-filter="OVERDUE" onclick="setAgentStatusFilter('OVERDUE')">Overdue</button>
+      <button class="status-pill" data-status-filter="Resolved" onclick="setAgentStatusFilter('Resolved')">Resolved</button>
+      <button class="status-pill" data-status-filter="Closed" onclick="setAgentStatusFilter('Closed')">Closed</button>
+    </div>
+    <div class="workspace-tools">
+      <select id="agentSortSelect" class="control-select" onchange="setAgentSort(this.value)">
+        <option value="date_desc">Newest First</option>
+        <option value="date_asc">Oldest First</option>
+        <option value="age_desc">Longest Waiting</option>
+        <option value="priority_desc">Highest Priority</option>
+        <option value="status_desc">Status Priority</option>
+      </select>
+      <div class="workspace-meta" id="agentQuickMeta">Ready</div>
+    </div>
+  </div>
+
+  <!-- Tickets Table -->
+  <div class="table-container">
+    <div id="noTicketsMessage" class="no-tickets hidden">
+      <i class="fas fa-inbox"></i>
+      <h3>No Tickets Found</h3>
+      <p>There are no tickets matching your current filters</p>
+      <button class="refresh-btn" onclick="refreshTickets()" id="refreshEmptyBtn">
+        <i class="fas fa-sync-alt"></i> Refresh Tickets
+      </button>
+      <p style="margin-top: 20px; font-size: 14px; color: var(--muted);">
+        After adding a new ticket via Google Form, click "Refresh" to see it here
+      </p>
+    </div>
+    <table id="ticketsTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Jira</th>
+          <th>Customer Name</th>
+          <th>Customer Number</th>
+          <th>Status</th>
+          <th>Jira Comment</th>
+          <th>Leader Comment</th>
+          <th>Last Updated</th>
+        </tr>
+      </thead>
+      <tbody id="ticketsTableBody">
+        <!-- Tickets will be loaded here -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    Created by <span>Talal Alsharari</span>
+  </div>
+</div>
+
+<!-- Save Button -->
+<button class="save-btn" id="saveBtn" onclick="saveChanges()">
+  <i class="fas fa-save"></i> Save Changes
+</button>
+
+<!-- Customer Search Modal -->
+<div id="customerSearchModal" class="modal hidden">
+  <div class="modal-box" id="customerModalBox">
+    <!-- Modal loader (local) -->
+    <div id="modalLoader" class="modal-loader hidden">
+      <div class="modal-spinner"></div>
+    </div>
+
+    <div class="modal-header">
+      <h2><i class="fas fa-user-tag"></i> Search by Customer or Jira</h2>
+      <p>Enter customer number or Jira ID to view all related tickets</p>
+    </div>
+    <div class="modal-input-group">
+      <label for="searchTermInput"><i class="fas fa-hashtag"></i> Search Term</label>
+      <input type="text" 
+        id="searchTermInput" 
+        class="modal-input" 
+        placeholder="Enter customer number (e.g., 0551234567) or Jira ID (e.g., L2-1234567)"
+        autocomplete="off">
+    </div>
+    <div id="searchResults" class="search-results hidden">
+      <div class="results-header">
+        <h3><i class="fas fa-ticket-alt"></i> Search Results</h3>
+        <div class="results-count" id="resultsCount">0 tickets</div>
+      </div>
+      <div id="searchResultsContent">
+        <!-- Results will be loaded here -->
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn close" onclick="closeCustomerSearch()">
+        <i class="fas fa-times-circle"></i> Close
+      </button>
+      <button class="modal-btn primary" onclick="performSearch()">
+        <i class="fas fa-search"></i> Search
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Loader (global) -->
+<div id="loader" class="loader hidden">
+  <div class="spinner"></div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const APP_BASE_URL = <?!= JSON.stringify(appBaseUrl) ?>;
+const NEW_TICKET_FORM_URL = <?!= JSON.stringify(newTicketFormUrl) ?>;
+const AGENT_VIEW_STORAGE_KEY = 'agent-view-state-v2';
+
+function navigateTop(url) {
+  try {
+    window.location.assign(url);
+  } catch (e) {
+    window.location.href = url;
+  }
+}
+
+function openNewTicketForm() {
+  if (!NEW_TICKET_FORM_URL) {
+    showToast('Set NEW_TICKET_FORM_URL in Script Properties to enable ticket creation.', 'warning');
+    return;
+  }
+  window.open(NEW_TICKET_FORM_URL, '_blank', 'noopener');
+}
+
+let tickets = [];
+let currentOPS = '';
+let currentRole = 'agent';
+let sessionToken = '';
+let isRefreshing = false;
+let agentViewState = {
+  searchTerm: '',
+  status: 'ALL',
+  sort: 'date_desc'
+};
+let agentSearchTimer = null;
+
+function getAuthPayload() {
+  return {
+    ops: currentOPS || '',
+    role: currentRole || 'agent',
+    sessionToken: sessionToken || ''
+  };
+}
+
+function escapeHtml(value) {
+  return (value == null ? '' : String(value))
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeAttr(value) {
+  return escapeHtml(value).replace(/`/g, '&#96;');
+}
+
+function safeUrl(value) {
+  const url = (value || '').toString().trim();
+  return /^https?:\/\//i.test(url) ? url : '';
+}
+
+function compactAgentName(value, fallback) {
+  let name = value || '';
+  if (name && name.length > 6) name = name.substring(6).trim();
+  return name || fallback || '';
+}
+
+function hydrateAgentTickets(list) {
+  return (list || []).map(ticket => {
+    const next = Object.assign({}, ticket);
+    next.searchText = (ticket.searchText || [
+      ticket.jira,
+      ticket.customerName,
+      ticket.customerNumber,
+      ticket.jiraComment,
+      ticket.leaderComment,
+      ticket.status,
+      ticket.priority
+    ].join(' ').toLowerCase());
+    next.dateMs = typeof ticket.dateMs === 'number' ? ticket.dateMs : (Date.parse(ticket.date || '') || 0);
+    next.dueSoon = typeof ticket.dueSoon === 'boolean' ? ticket.dueSoon : (ticket.status === 'Pending' && Number(ticket.daysPending || 0) === 2);
+    next.needsAttention = typeof ticket.needsAttention === 'boolean' ? ticket.needsAttention : Boolean(ticket.isOverdue || next.dueSoon);
+    next.priorityRank = typeof ticket.priorityRank === 'number'
+      ? ticket.priorityRank
+      : ({ High: 3, Medium: 2, Low: 1 })[ticket.priority] || 0;
+    next.statusRank = typeof ticket.statusRank === 'number'
+      ? ticket.statusRank
+      : ({ Pending: 3, Resolved: 2, Closed: 1 })[ticket.status] || 0;
+    return next;
+  });
+}
+
+function persistAgentViewState() {
+  try {
+    localStorage.setItem(AGENT_VIEW_STORAGE_KEY, JSON.stringify(agentViewState));
+  } catch (e) {}
+}
+
+function restoreAgentViewState() {
+  try {
+    const raw = localStorage.getItem(AGENT_VIEW_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return;
+    agentViewState = Object.assign({}, agentViewState, {
+      searchTerm: (parsed.searchTerm || '').toString(),
+      status: (parsed.status || 'ALL').toString(),
+      sort: (parsed.sort || 'date_desc').toString()
+    });
+  } catch (e) {}
+}
+
+function syncAgentControls() {
+  const searchInput = document.getElementById('globalSearch');
+  const sortSelect = document.getElementById('agentSortSelect');
+  if (searchInput && searchInput.value !== agentViewState.searchTerm) {
+    searchInput.value = agentViewState.searchTerm;
+  }
+  if (sortSelect && sortSelect.value !== agentViewState.sort) {
+    sortSelect.value = agentViewState.sort;
+  }
+  updateAgentStatusPills();
+}
+
+function sortAgentTickets(list) {
+  const sorted = [...list];
+  switch (agentViewState.sort) {
+    case 'date_asc':
+      return sorted.sort((a, b) => (a.dateMs || 0) - (b.dateMs || 0));
+    case 'age_desc':
+      return sorted.sort((a, b) => (b.daysPending || 0) - (a.daysPending || 0));
+    case 'priority_desc':
+      return sorted.sort((a, b) => (b.priorityRank || 0) - (a.priorityRank || 0));
+    case 'status_desc':
+      return sorted.sort((a, b) => (b.statusRank || 0) - (a.statusRank || 0));
+    case 'date_desc':
+    default:
+      return sorted.sort((a, b) => (b.dateMs || 0) - (a.dateMs || 0));
+  }
+}
+
+function updateAgentStatusPills() {
+  document.querySelectorAll('[data-status-filter]').forEach(button => {
+    button.classList.toggle('active', button.dataset.statusFilter === agentViewState.status);
+  });
+}
+
+function updateAgentQuickMeta(list) {
+  const meta = document.getElementById('agentQuickMeta');
+  if (!meta) return;
+  const pending = list.filter(ticket => ticket.status === 'Pending').length;
+  const dueSoon = list.filter(ticket => ticket.dueSoon).length;
+  const overdue = list.filter(ticket => ticket.isOverdue).length;
+  const avgAge = pending
+    ? Math.round((list.filter(ticket => ticket.status === 'Pending').reduce((sum, ticket) => sum + (ticket.daysPending || 0), 0) / pending) * 10) / 10
+    : 0;
+  meta.textContent = `${list.length} visible | ${overdue} overdue | ${dueSoon} due soon | avg age ${avgAge}d`;
+}
+
+function applyAgentFilters() {
+  let filtered = tickets.filter(ticket => {
+    if (agentViewState.status === 'OVERDUE' && !ticket.isOverdue) return false;
+    if (agentViewState.status === 'ATTENTION' && !ticket.needsAttention) return false;
+    if (['Pending', 'Resolved', 'Closed'].includes(agentViewState.status) && ticket.status !== agentViewState.status) return false;
+    if (agentViewState.searchTerm && !(ticket.searchText || '').includes(agentViewState.searchTerm)) return false;
+    return true;
+  });
+
+  filtered = sortAgentTickets(filtered);
+  syncAgentControls();
+  updateAgentQuickMeta(filtered);
+  persistAgentViewState();
+  renderTicketsTable(filtered);
+}
+
+function handleGlobalSearchInput() {
+  const searchValue = (document.getElementById('globalSearch').value || '').toLowerCase().trim();
+  agentViewState.searchTerm = searchValue;
+  if (agentSearchTimer) clearTimeout(agentSearchTimer);
+  agentSearchTimer = setTimeout(applyAgentFilters, 120);
+}
+
+function setAgentStatusFilter(status) {
+  agentViewState.status = status;
+  applyAgentFilters();
+}
+
+function setAgentSort(sortValue) {
+  agentViewState.sort = sortValue;
+  applyAgentFilters();
+}
+
+// Toast function
+function showToast(message, type = 'info') {
+  const toast = document.getElementById('toast');
+  toast.innerHTML = '';
+  let icon = 'fas fa-info-circle';
+  let color = 'var(--accent)';
+  switch(type) {
+    case 'success':
+      icon = 'fas fa-check-circle';
+      color = 'var(--success)';
+      break;
+    case 'error':
+      icon = 'fas fa-exclamation-circle';
+      color = 'var(--danger)';
+      break;
+    case 'warning':
+      icon = 'fas fa-exclamation-triangle';
+      color = 'var(--warning)';
+      break;
+  }
+  toast.innerHTML = `<i class="${icon}"></i> ${message}`;
+  toast.style.color = color;
+  toast.classList.remove('hidden');
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.classList.add('hidden'), 400);
+  }, 3000);
+}
+
+// Loader functions
+function showLoader() {
+  document.getElementById('loader').classList.remove('hidden');
+}
+
+function hideLoader() {
+  document.getElementById('loader').classList.add('hidden');
+}
+
+// Modal-loader functions (local to search modal)
+function showModalLoader() {
+  const ml = document.getElementById('modalLoader');
+  if (ml) ml.classList.remove('hidden');
+}
+function hideModalLoader() {
+  const ml = document.getElementById('modalLoader');
+  if (ml) ml.classList.add('hidden');
+}
+
+// Get OPS from URL
+function getOPSFromURL() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const ops = urlParams.get('ops') || localStorage.getItem('ops') || '';
+  const role = urlParams.get('role') || localStorage.getItem('role') || '';
+  const st = urlParams.get('st') || localStorage.getItem('sessionToken') || '';
+  // If no ops and not leader -> redirect to login (base url)
+  if (!ops && role !== 'leader') {
+    // redirect to the base webapp URL (remove query string)
+    navigateTop(APP_BASE_URL);
+    return;
+  }
+  currentOPS = ops;
+  currentRole = role || 'agent';
+  sessionToken = st;
+  restoreAgentViewState();
+  syncAgentControls();
+  try {
+    localStorage.setItem('ops', ops || '');
+    localStorage.setItem('role', currentRole || '');
+    localStorage.setItem('sessionToken', sessionToken || '');
+  } catch (e) {}
+  loadTickets();
+}
+
+// Load tickets
+function loadTickets() {
+  showLoader();
+  google.script.run
+    .withSuccessHandler(function(response) {
+      tickets = hydrateAgentTickets(response.tickets || []);
+      currentRole = response.role || currentRole || 'agent';
+      updateUserProfile();
+      updateCounters();
+      syncAgentControls();
+      applyAgentFilters();
+      hideLoader();
+    })
+    .withFailureHandler(function(error) {
+      console.error('Error loading tickets:', error);
+      showToast('Failed to load tickets. Please try again.', 'error');
+      hideLoader();
+    })
+    .getDashboardData(getAuthPayload());
+}
+
+// Update user profile
+function updateUserProfile() {
+  if (tickets.length > 0) {
+    const firstTicket = tickets[0];
+    let agentName = firstTicket.opsFull || '';
+    if (agentName && agentName.length > 6) {
+      agentName = agentName.substring(6).trim();
+    }
+    document.getElementById('userName').textContent = agentName || currentOPS || 'Agent';
+    document.getElementById('welcomeText').textContent = `Welcome ${agentName || currentOPS}`;
+    // Set user initials
+    let initials = 'AG';
+    if (agentName) {
+      const nameParts = agentName.split(' ').filter(part => part.length > 0);
+      if (nameParts.length > 0) {
+        initials = nameParts.map(part => part.charAt(0)).join('').toUpperCase();
+        if (initials.length > 2) {
+          initials = initials.substring(0, 2);
+        }
+      }
+    }
+    document.getElementById('userCircle').textContent = initials;
+  } else {
+    // fallback
+    document.getElementById('userName').textContent = currentOPS || 'Agent';
+    document.getElementById('welcomeText').textContent = `Welcome ${currentOPS || ''}`;
+    document.getElementById('userCircle').textContent = (currentOPS || 'AG').substring(0,2).toUpperCase();
+  }
+  document.getElementById('userRole').textContent = currentRole === 'leader' ? 'Team Leader' : 'Agent';
+}
+
+// Update counters
+function updateCounters() {
+  const pending = tickets.filter(t => t.status === 'Pending').length;
+  const resolved = tickets.filter(t => t.status === 'Resolved').length;
+  const closed = tickets.filter(t => t.status === 'Closed').length;
+  const total = tickets.length;
+  const overdue = tickets.filter(t => t.status === 'Pending' && t.isOverdue).length;
+  document.getElementById('pendingCount').textContent = pending;
+  document.getElementById('resolvedCount').textContent = resolved;
+  document.getElementById('closedCount').textContent = closed;
+  document.getElementById('totalCount').textContent = total;
+  const pendingCard = document.querySelector('.counter-card.pending');
+  const overdueIndicator = document.getElementById('overdueIndicator');
+  const overdueCount = document.getElementById('overdueCount');
+  if (overdue > 0) {
+    pendingCard.classList.add('has-overdue');
+    overdueIndicator.style.display = 'flex';
+    overdueCount.textContent = overdue;
+  } else {
+    pendingCard.classList.remove('has-overdue');
+    overdueIndicator.style.display = 'none';
+  }
+}
+
+// Render tickets table
+function renderTicketsTable(filteredTickets = tickets) {
+  const tbody = document.getElementById('ticketsTableBody');
+  const noTicketsMsg = document.getElementById('noTicketsMessage');
+  const table = document.getElementById('ticketsTable');
+  tbody.innerHTML = '';
+
+  // Safety: if filteredTickets is falsy or length 0 => show message and show central refresh button
+  if (!filteredTickets || filteredTickets.length === 0) {
+    if (noTicketsMsg) noTicketsMsg.classList.remove('hidden');
+    if (table) table.style.display = 'none';
+    return;
+  }
+
+  // There are tickets -> hide "no tickets" message and show table
+  if (noTicketsMsg) noTicketsMsg.classList.add('hidden');
+  if (table) table.style.display = 'table';
+
+  filteredTickets.forEach(ticket => {
+    const tr = document.createElement('tr');
+    tr.dataset.rowIndex = ticket.rowIndex;
+    // Set status class
+    let statusClass = 'status-' + ticket.status;
+    if (ticket.status === 'Pending' && ticket.isOverdue) {
+      statusClass += ' overdue-ticket';
+    }
+    tr.className = statusClass;
+    // Check if overdue badge needed
+    let overdueBadge = '';
+    if (ticket.status === 'Pending' && ticket.isOverdue) {
+      overdueBadge = `
+        <div class="overdue-badge">
+          <i class="fas fa-exclamation-triangle"></i> ${ticket.daysPending || 3}+ Days
+        </div>
+      `;
+    } else if (ticket.status === 'Pending' && ticket.dueSoon) {
+      overdueBadge = `
+        <div class="overdue-badge" style="background: rgba(245, 158, 11, 0.18); color: var(--warning);">
+          <i class="fas fa-clock"></i> Due Soon
+        </div>
+      `;
+    }
+    // Status select
+    let statusSelect = '';
+    if (ticket.status === 'Pending' && ticket.isOverdue) {
+      statusSelect = `
+        <div style="position: relative;">
+          <select class="overdue-select" onchange="updateTicketStatus(this, ${ticket.rowIndex})" data-original-value="${ticket.status}">
+            <option ${ticket.status === 'Pending' ? 'selected' : ''}>Pending</option>
+            <option ${ticket.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+            <option ${ticket.status === 'Closed' ? 'selected' : ''}>Closed</option>
+          </select>
+          <div style="position: absolute; top: -8px; right: 5px; background: var(--danger); color: white; padding: 2px 6px; border-radius: 10px; font-size: 10px; font-weight: bold;">
+            ${ticket.daysPending || 3}+ Days
+          </div>
+        </div>
+      `;
+    } else {
+      statusSelect = `
+        <select onchange="updateTicketStatus(this, ${ticket.rowIndex})" data-original-value="${ticket.status}">
+          <option ${ticket.status === 'Pending' ? 'selected' : ''}>Pending</option>
+          <option ${ticket.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+          <option ${ticket.status === 'Closed' ? 'selected' : ''}>Closed</option>
+        </select>
+      `;
+    }
+
+    const dateHtml = escapeHtml(ticket.date || '');
+    const jiraText = escapeHtml(ticket.jira || '');
+    const jiraUrl = safeUrl(ticket.jiraUrl);
+    const customerName = escapeHtml(ticket.customerName || '');
+    const customerNumber = escapeHtml(ticket.customerNumber || '');
+    const jiraComment = ticket.jiraComment || '';
+    const leaderComment = escapeHtml(ticket.leaderComment || '');
+    const lastUpdated = escapeHtml(ticket.lastUpdated || '');
+
+    tr.innerHTML = `
+      <td style="position: relative;">
+        ${overdueBadge}
+        ${dateHtml}
+      </td>
+      <td>
+        ${jiraUrl ? 
+          `<a class="jira-link" href="${escapeAttr(jiraUrl)}" target="_blank" rel="noopener">
+            <i class="fas fa-external-link-alt"></i> ${jiraText}
+          </a>` : 
+          jiraText
+        }
+      </td>
+      <td>${customerName}</td>
+      <td>${customerNumber}</td>
+      <td>${statusSelect}</td>
+      <td>
+        <textarea data-original-value="${escapeAttr(jiraComment)}">${escapeHtml(jiraComment)}</textarea>
+      </td>
+      <td>${leaderComment}</td>
+      <td>${lastUpdated}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Update ticket status
+function updateTicketStatus(select, rowIndex) {
+  const row = document.querySelector(`tr[data-row-index="${rowIndex}"]`);
+  if (!row) return;
+  const status = select.value;
+  const textarea = row.querySelector('textarea');
+  // Require comment for Resolved/Closed status
+  if ((status === 'Resolved' || status === 'Closed') && !textarea.value.trim()) {
+    showToast('Jira comment is required when status is Resolved or Closed', 'warning');
+    // revert to original value
+    select.value = select.dataset.originalValue || 'Pending';
+    return;
+  }
+  // Update row class
+  row.className = 'status-' + status;
+  if (status === 'Pending' && parseInt(row.dataset.daysPending || 0) >= 3) {
+    row.classList.add('overdue-ticket');
+  }
+}
+
+// Filter tickets
+function filterTickets() {
+  handleGlobalSearchInput();
+}
+
+// Filter by status
+function filterByStatus(status) {
+  setAgentStatusFilter(status);
+}
+
+// Save changes
+function saveChanges() {
+  const rows = document.querySelectorAll('#ticketsTableBody tr');
+  const changes = [];
+  rows.forEach(row => {
+    const rowIndex = parseInt(row.dataset.rowIndex);
+    const statusSelect = row.querySelector('select');
+    const commentTextarea = row.querySelector('textarea');
+    if (!statusSelect || !commentTextarea) return;
+    const currentStatus = statusSelect.value;
+    const currentComment = commentTextarea.value.trim();
+    const originalStatus = statusSelect.dataset.originalValue;
+    const originalComment = commentTextarea.dataset.originalValue || '';
+    // Check if there are changes
+    if (currentStatus !== originalStatus || currentComment !== originalComment) {
+      changes.push({
+        rowIndex: rowIndex,
+        status: currentStatus,
+        jiraComment: currentComment,
+        leaderComment: ''
+      });
+    }
+  });
+  if (changes.length === 0) {
+    showToast('No changes detected to save', 'info');
+    return;
+  }
+  // Validate that Resolved/Closed tickets have comments
+  for (const change of changes) {
+    if ((change.status === 'Resolved' || change.status === 'Closed') && !change.jiraComment) {
+      showToast('Jira comment is required when status is Resolved or Closed', 'warning');
+      return;
+    }
+  }
+  showLoader();
+  google.script.run
+    .withSuccessHandler(function(response) {
+      if (response.success) {
+        showToast(`Saved ${response.updatedRows} ticket(s) successfully`, 'success');
+        loadTickets(); // Reload tickets after save
+      } else {
+        showToast('Save failed: ' + (response.message || 'Unknown error'), 'error');
+      }
+      hideLoader();
+    })
+    .withFailureHandler(function(error) {
+      console.error('Save error:', error);
+      showToast('Save failed. Please try again.', 'error');
+      hideLoader();
+    })
+    .saveAllChanges(Object.assign(getAuthPayload(), {
+      changes: changes
+    }));
+}
+
+// Refresh tickets
+function refreshTickets() {
+  if (isRefreshing) return;
+  isRefreshing = true;
+  const refreshBtn = document.getElementById('refreshBtn');
+  const refreshEmptyBtn = document.getElementById('refreshEmptyBtn');
+  if (refreshBtn) {
+    refreshBtn.disabled = true;
+    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+  }
+  if (refreshEmptyBtn) {
+    refreshEmptyBtn.disabled = true;
+  }
+  showToast('Refreshing tickets...', 'info');
+  google.script.run
+    .withSuccessHandler(function(response) {
+      tickets = hydrateAgentTickets(response.tickets || []);
+      updateUserProfile();
+      updateCounters();
+      syncAgentControls();
+      applyAgentFilters();
+      showToast('Tickets refreshed successfully!', 'success');
+      setTimeout(() => {
+        isRefreshing = false;
+        if (refreshBtn) {
+          refreshBtn.disabled = false;
+          refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+        }
+        if (refreshEmptyBtn) {
+          refreshEmptyBtn.disabled = false;
+        }
+      }, 500);
+    })
+    .withFailureHandler(function(error) {
+      console.error('Refresh error:', error);
+      showToast('Failed to refresh tickets', 'error');
+      setTimeout(() => {
+        isRefreshing = false;
+        if (refreshBtn) {
+          refreshBtn.disabled = false;
+          refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+        }
+        if (refreshEmptyBtn) {
+          refreshEmptyBtn.disabled = false;
+        }
+      }, 1000);
+    })
+    .reloadTickets(getAuthPayload());
+}
+
+// Customer search modal
+let searchResults = [];
+
+function openCustomerSearch() {
+  document.getElementById('customerSearchModal').classList.remove('hidden');
+  document.getElementById('searchTermInput').focus();
+}
+
+function closeCustomerSearch() {
+  document.getElementById('customerSearchModal').classList.add('hidden');
+  document.getElementById('searchTermInput').value = '';
+  document.getElementById('searchResults').classList.add('hidden');
+  document.getElementById('searchResultsContent').innerHTML = '';
+  searchResults = [];
+  hideModalLoader();
+}
+
+function performSearch() {
+  const searchTerm = document.getElementById('searchTermInput').value.trim();
+  if (!searchTerm) {
+    showToast('Please enter a search term', 'warning');
+    return;
+  }
+  // show modal-local loader
+  showModalLoader();
+  google.script.run
+    .withSuccessHandler(function(results) {
+      searchResults = results || [];
+      displaySearchResults();
+      hideModalLoader();
+    })
+    .withFailureHandler(function(error) {
+      console.error('Search error:', error);
+      showToast('Search failed. Please try again.', 'error');
+      hideModalLoader();
+    })
+    .searchTicketsByTerm(searchTerm, getAuthPayload());
+}
+
+function displaySearchResults() {
+  const resultsContainer = document.getElementById('searchResults');
+  const resultsContent = document.getElementById('searchResultsContent');
+  const resultsCount = document.getElementById('resultsCount');
+  resultsCount.textContent = `${searchResults.length} ticket(s)`;
+  if (searchResults.length === 0) {
+    resultsContent.innerHTML = `
+      <div class="no-results">
+        <i class="fas fa-search"></i>
+        <h4>No Tickets Found</h4>
+        <p>No tickets found for the entered search term</p>
+      </div>
+    `;
+  } else {
+    let html = `
+      <table class="search-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Jira</th>
+            <th>Customer</th>
+            <th>Number</th>
+            <th>Status</th>
+            <th>Agent</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+    searchResults.forEach(ticket => {
+      const agentName = compactAgentName(ticket.opsFull || '', ticket.opsId || '');
+      let statusColor = 'var(--muted)';
+      if (ticket.status === 'Pending') statusColor = 'var(--warning)';
+      if (ticket.status === 'Resolved') statusColor = 'var(--success)';
+      if (ticket.status === 'Closed') statusColor = 'var(--accent)';
+      const jiraUrl = safeUrl(ticket.jiraUrl);
+      html += `
+        <tr>
+          <td>${escapeHtml(ticket.date || '-')}</td>
+          <td>
+            ${jiraUrl ? 
+              `<a class="jira-link" href="${escapeAttr(jiraUrl)}" target="_blank" rel="noopener">
+                <i class="fas fa-external-link-alt"></i> ${escapeHtml(ticket.jira || '')}
+              </a>` : 
+              escapeHtml(ticket.jira || '-')
+            }
+          </td>
+          <td>${escapeHtml(ticket.customerName || '-')}</td>
+          <td>${escapeHtml(ticket.customerNumber || '-')}</td>
+          <td>
+            <span style="display: inline-block; padding: 4px 10px; border-radius: 20px; 
+              font-size: 12px; font-weight: 600; background: ${statusColor}15; color: ${statusColor};">
+              ${escapeHtml(ticket.status || 'Pending')}
+            </span>
+          </td>
+          <td>${escapeHtml(agentName || ticket.opsId || '-')}</td>
+        </tr>
+      `;
+    });
+    html += `
+        </tbody>
+      </table>
+    `;
+    resultsContent.innerHTML = html;
+  }
+  resultsContainer.classList.remove('hidden');
+}
+
+// Logout
+function logout() {
+  try {
+    localStorage.removeItem('ops');
+    localStorage.removeItem('role');
+    localStorage.removeItem('sessionToken');
+  } catch (e) {}
+  // Reload the webapp base URL bypassing querystring and adding timestamp to avoid cache
+  navigateTop(APP_BASE_URL + '?_r=' + Date.now());
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+  // Close modals with Escape
+  if (e.key === 'Escape') {
+    const modal = document.getElementById('customerSearchModal');
+    if (!modal.classList.contains('hidden')) {
+      closeCustomerSearch();
+    }
+  }
+  // Search with Enter in search modal
+  if (e.key === 'Enter' && 
+    !document.getElementById('customerSearchModal').classList.contains('hidden') &&
+    document.activeElement.id === 'searchTermInput') {
+    performSearch();
+  }
+});
+
+// Initialize on load
+window.addEventListener('load', function() {
+  getOPSFromURL();
+  // Focus search input on page load
+  document.getElementById('globalSearch')?.focus();
+});
+</script>
+</body>
+</html>

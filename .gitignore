@@ -1,0 +1,15 @@
+.env
+.clasp.json
+.clasprc.json
+node_modules/
+dist/
+build/
+coverage/
+.vscode/
+.idea/
+__pycache__/
+*.py[cod]
+*.uasset
+*.umap
+.DS_Store
+Thumbs.db

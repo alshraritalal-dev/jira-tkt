@@ -1,0 +1,3547 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<base target="_top">
+<title>Jira Ticket Tracking - Leader Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --bg:#07141b;
+  --card:#0d2029;
+  --accent:#34d399;
+  --danger:#f87171;
+  --success:#22c55e;
+  --warning:#f59e0b;
+  --text:#ecfeff;
+  --muted:#8bb0bb;
+  --border:rgba(148,184,199,0.18);
+  --sig-bg: linear-gradient(90deg, rgba(52,211,153,0.08), rgba(56,189,248,0.08));
+  --primary-gradient: linear-gradient(135deg, #0f766e, #0f9acb);
+  --secondary-gradient: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+}
+
+/* Utility */
+.hidden{ display:none !important; }
+
+/* Base */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;overflow-x:hidden;background-image:radial-gradient(circle at top left, rgba(52,211,153,0.14), transparent 24%),radial-gradient(circle at top right, rgba(56,189,248,0.16), transparent 20%),linear-gradient(180deg, rgba(7,20,27,0.98), rgba(7,20,27,1))}
+.container{max-width:1800px;margin:0 auto;padding:20px 20px 120px;width:100%}
+
+/* Header */
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:20px}
+.user-profile{display:flex;align-items:center;gap:15px;min-width:300px}
+.user-circle{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:white;box-shadow:0 5px 15px rgba(139,92,246,0.3);flex-shrink:0}
+.user-info{display:flex;flex-direction:column}
+.user-name{font-weight:600;font-size:18px;color:var(--text)}
+.user-role{font-size:14px;color:var(--muted);margin-top:3px}
+.header-center{text-align:center;flex:1}
+.header-title{font-size:28px;font-weight:700;margin-bottom:5px;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--text)}
+.welcome-text{font-size:14px;color:var(--muted)}
+.header-right{display:flex;gap:12px;align-items:center;min-width:300px;justify-content:flex-end}
+.search-input{padding:10px 14px 10px 40px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;min-width:200px;max-width:320px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%238a93a6' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center}
+.search-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,229,255,0.12)}
+
+/* ========== ENHANCED DASHBOARD COUNTERS ========== */
+.dashboard-counters{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:30px}
+.counter-card{
+  background:var(--card);
+  border-radius:16px;
+  padding:22px 20px;
+  border:2px solid transparent;
+  transition:all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor:pointer;
+  min-height:140px;
+  position:relative;
+  overflow:hidden;
+}
+
+.counter-card::before {
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:linear-gradient(135deg, rgba(255,255,255,0.03), transparent);
+  opacity:0;
+  transition:opacity 0.3s ease;
+}
+
+.counter-card:hover::before {
+  opacity:1;
+}
+
+.counter-card:hover {
+  transform:translateY(-8px) scale(1.02);
+  box-shadow:0 15px 35px rgba(0,0,0,0.4);
+}
+
+.counter-card.active {
+  transform:translateY(-5px) scale(1.01);
+  box-shadow:0 10px 25px rgba(0,0,0,0.3);
+  border-color:var(--accent);
+}
+
+.counter-card.active::after {
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  width:6px;
+  height:100%;
+  background:var(--accent);
+}
+
+/* Enhanced colors for each card */
+.counter-card.pending{
+  background:linear-gradient(145deg, rgba(245,158,11,0.08), rgba(245,158,11,0.02));
+  border-color:rgba(245,158,11,0.3);
+}
+.counter-card.pending:hover{
+  border-color:var(--warning);
+  box-shadow:0 15px 35px rgba(245,158,11,0.15);
+}
+
+.counter-card.resolved{
+  background:linear-gradient(145deg, rgba(16,185,129,0.08), rgba(16,185,129,0.02));
+  border-color:rgba(16,185,129,0.3);
+}
+.counter-card.resolved:hover{
+  border-color:var(--success);
+  box-shadow:0 15px 35px rgba(16,185,129,0.15);
+}
+
+.counter-card.closed{
+  background:linear-gradient(145deg, rgba(0,229,255,0.08), rgba(0,229,255,0.02));
+  border-color:rgba(0,229,255,0.3);
+}
+.counter-card.closed:hover{
+  border-color:var(--accent);
+  box-shadow:0 15px 35px rgba(0,229,255,0.15);
+}
+
+.counter-card.total{
+  background:linear-gradient(145deg, rgba(139,92,246,0.08), rgba(139,92,246,0.02));
+  border-color:rgba(139,92,246,0.3);
+}
+.counter-card.total:hover{
+  border-color:#8b5cf6;
+  box-shadow:0 15px 35px rgba(139,92,246,0.15);
+}
+
+.counter-card.pending.has-overdue{
+  background:linear-gradient(145deg, rgba(239,68,68,0.1), rgba(239,68,68,0.03));
+  border-color:var(--danger);
+  animation:pulse-counter 2s infinite;
+}
+@keyframes pulse-counter{
+  0%{box-shadow:0 0 0 0 rgba(239,68,68,0.4)}
+  70%{box-shadow:0 0 0 12px rgba(239,68,68,0)}
+  100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}
+}
+
+.counter-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+
+.counter-icon{
+  width:56px;
+  height:56px;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  transition:all 0.3s ease;
+}
+
+.counter-card:hover .counter-icon {
+  transform:scale(1.1) rotate(5deg);
+}
+
+.counter-icon.pending{
+  background:linear-gradient(135deg, rgba(245,158,11,0.2), rgba(245,158,11,0.1));
+  color:var(--warning);
+  box-shadow:0 8px 20px rgba(245,158,11,0.15);
+}
+
+.counter-icon.resolved{
+  background:linear-gradient(135deg, rgba(16,185,129,0.2), rgba(16,185,129,0.1));
+  color:var(--success);
+  box-shadow:0 8px 20px rgba(16,185,129,0.15);
+}
+
+.counter-icon.closed{
+  background:linear-gradient(135deg, rgba(0,229,255,0.2), rgba(0,229,255,0.1));
+  color:var(--accent);
+  box-shadow:0 8px 20px rgba(0,229,255,0.15);
+}
+
+.counter-icon.total{
+  background:linear-gradient(135deg, rgba(139,92,246,0.2), rgba(139,92,246,0.1));
+  color:#8b5cf6;
+  box-shadow:0 8px 20px rgba(139,92,246,0.15);
+}
+
+.counter-info{
+  flex:1;
+  text-align:right;
+}
+
+.counter-title{
+  font-size:13px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:1px;
+  font-weight:700;
+  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:6px;
+}
+
+.counter-value{
+  font-size:36px;
+  font-weight:900;
+  color:var(--text);
+  line-height:1;
+  text-shadow:0 2px 10px rgba(0,0,0,0.2);
+}
+
+.counter-value small{
+  font-size:20px;
+  font-weight:600;
+  color:var(--muted);
+}
+
+.overdue-indicator{
+  font-size:12px;
+  color:var(--danger);
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-top:8px;
+  padding:4px 10px;
+  background:rgba(239,68,68,0.1);
+  border-radius:20px;
+  width:fit-content;
+  margin-left:auto;
+}
+
+.counter-trend{
+  font-size:11px;
+  margin-top:8px;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  justify-content:flex-end;
+  opacity:0.8;
+}
+
+.trend-up{
+  color:var(--success);
+}
+
+.trend-down{
+  color:var(--danger);
+}
+
+/* ========== ENHANCED BUTTONS SYSTEM ========== */
+.buttons-section {
+  margin: 25px 0;
+  padding: 20px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.buttons-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.buttons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.btn-enhanced {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  color: white;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-enhanced::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  transition: 0.5s;
+}
+
+.btn-enhanced:hover::before {
+  left: 100%;
+}
+
+.btn-enhanced:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+}
+
+.btn-enhanced:active {
+  transform: translateY(-1px);
+}
+
+/* Button Colors */
+.btn-enhanced.primary {
+  background: var(--primary-gradient);
+  box-shadow: 0 6px 18px rgba(67, 97, 238, 0.2);
+}
+
+.btn-enhanced.secondary {
+  background: var(--secondary-gradient);
+  box-shadow: 0 6px 18px rgba(114, 9, 183, 0.2);
+}
+
+.btn-enhanced.success {
+  background: linear-gradient(135deg, var(--success), #0d9668);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.2);
+}
+
+.btn-enhanced.warning {
+  background: linear-gradient(135deg, var(--warning), #d97706);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.2);
+}
+
+.btn-enhanced.danger {
+  background: linear-gradient(135deg, var(--danger), #e53935);
+  box-shadow: 0 6px 18px rgba(255, 77, 79, 0.2);
+}
+
+.btn-enhanced.info {
+  background: linear-gradient(135deg, var(--accent), #0066ff);
+  box-shadow: 0 6px 18px rgba(0, 229, 255, 0.2);
+}
+
+.btn-enhanced.light {
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-enhanced.light:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+.btn-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--danger);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 12px;
+  min-width: 24px;
+  text-align: center;
+  box-shadow: 0 4px 8px rgba(255,77,79,0.3);
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.filter-btn {
+  padding: 10px 18px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-btn:hover {
+  background: rgba(255,255,255,0.08);
+  color: var(--text);
+  transform: translateY(-2px);
+}
+
+.filter-btn.active {
+  background: rgba(0, 229, 255, 0.15);
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(0,229,255,0.1);
+}
+
+.filter-btn .count {
+  background: rgba(255,255,255,0.1);
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 8px;
+}
+
+/* ========== ENHANCED AGENT OVERVIEW SECTION ========== */
+.agent-overview-section {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 25px;
+  border: 1px solid var(--border);
+  margin: 25px 0;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.agent-overview-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent), #8b5cf6);
+}
+
+.agent-profile-compact {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  min-width: 320px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.agent-profile-compact:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(0, 229, 255, 0.15);
+  border-color: var(--accent);
+}
+
+.agent-avatar-medium {
+  width: 70px;
+  height: 70px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed, #00e5ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 24px;
+  color: white;
+  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.agent-avatar-medium::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+}
+
+.agent-info-compact {
+  flex: 1;
+}
+
+.agent-name-compact {
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--text);
+  margin-bottom: 6px;
+  background: linear-gradient(90deg, var(--accent), #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.agent-details {
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.agent-details span {
+  padding: 4px 10px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.agent-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 18px;
+  flex: 2;
+}
+
+.agent-stat-card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.005));
+  border-radius: 14px;
+  padding: 18px 15px;
+  border: 1px solid var(--border);
+  text-align: center;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+}
+
+.agent-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(255,255,255,0.03), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.agent-stat-card:hover::before {
+  opacity: 1;
+}
+
+.agent-stat-card:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+}
+
+.agent-stat-card:nth-child(1) { 
+  border-top: 4px solid var(--warning);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.agent-stat-card:nth-child(2) { 
+  border-top: 4px solid var(--success);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.agent-stat-card:nth-child(3) { 
+  border-top: 4px solid var(--accent);
+  border-color: rgba(0, 229, 255, 0.3);
+}
+
+.agent-stat-card:nth-child(4) { 
+  border-top: 4px solid #8b5cf6;
+  border-color: rgba(139, 92, 246, 0.3);
+}
+
+.agent-stat-value {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--text);
+  margin: 8px 0;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.agent-stat-label {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.trend-indicator {
+  font-size: 11px;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 12px;
+  width: fit-content;
+  margin: 6px auto 0;
+}
+
+.trend-up {
+  color: var(--success);
+}
+
+.trend-down {
+  color: var(--warning);
+}
+
+.agent-overview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  margin-bottom: 25px;
+  flex-wrap: wrap;
+  gap: 25px;
+}
+
+/* Advanced Filter System */
+.filter-system {
+  margin: 20px 0;
+}
+
+.filter-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filter-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-select, .filter-input {
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  transition: all 0.3s ease;
+}
+
+.filter-select:focus, .filter-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(0,229,255,0.1);
+}
+
+.view-toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.view-toggle {
+  display: flex;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.view-btn {
+  padding: 8px 16px;
+  background: rgba(255,255,255,0.03);
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.view-btn.active {
+  background: rgba(0, 229, 255, 0.15);
+  color: var(--accent);
+}
+
+.sort-options {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.sort-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* Enhanced Tickets Table */
+.table-container.enhanced {
+  margin-top: 20px;
+}
+
+.enhanced-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 1200px;
+}
+
+.enhanced-table thead {
+  background: rgba(255,255,255,0.03);
+}
+
+.enhanced-table th {
+  padding: 15px 12px;
+  text-align: right;
+  font-weight: 700;
+  color: var(--muted);
+  border-bottom: 2px solid var(--border);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.enhanced-table td {
+  padding: 15px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  vertical-align: middle;
+  font-size: 14px;
+}
+
+.enhanced-table tbody tr {
+  transition: all 0.2s ease;
+  border-left: 3px solid transparent;
+}
+
+.enhanced-table tbody tr:hover {
+  background: rgba(0,229,255,0.03);
+  border-left: 3px solid var(--accent);
+}
+
+/* Enhanced Status Badges */
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-block;
+  text-align: center;
+  min-width: 80px;
+}
+
+.status-Pending {
+  background: rgba(245,158,11,0.15);
+  color: var(--warning);
+  border: 1px solid rgba(245,158,11,0.3);
+}
+
+.status-Resolved {
+  background: rgba(16,185,129,0.15);
+  color: var(--success);
+  border: 1px solid rgba(16,185,129,0.3);
+}
+
+.status-Closed {
+  background: rgba(0,229,255,0.15);
+  color: var(--accent);
+  border: 1px solid rgba(0,229,255,0.3);
+}
+
+/* Priority Indicators */
+.priority-high {
+  color: var(--danger);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.priority-medium {
+  color: var(--warning);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.priority-low {
+  color: var(--success);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Action Buttons */
+.action-cell-enhanced {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.table-action-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.2s ease;
+}
+
+.table-action-btn:hover {
+  background: rgba(255,255,255,0.1);
+  transform: translateY(-2px);
+}
+
+.table-action-btn.edit:hover { color: var(--accent); border-color: var(--accent); }
+.table-action-btn.complete:hover { color: var(--success); border-color: var(--success); }
+.table-action-btn.view:hover { color: #8b5cf6; border-color: #8b5cf6; }
+
+/* Action bar */
+.action-bar{display:flex;gap:12px;align-items:center;margin:16px 0 24px;flex-wrap:wrap}
+.action-btn{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:12px 18px;
+  border:none;
+  border-radius:12px;
+  font-weight:700;
+  font-size:13px;
+  cursor:pointer;
+  color:white;
+  transition:all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.action-btn:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 20px rgba(0,0,0,0.3);
+}
+.action-btn.agents{
+  background:linear-gradient(135deg,#8b5cf6,#7c3aed);
+  box-shadow:0 6px 18px rgba(124,58,237,0.2)
+}
+.action-btn.overdue{
+  background:linear-gradient(135deg,#ff7a45,#ff4d4f);
+  box-shadow:0 6px 18px rgba(255,77,79,0.2)
+}
+.action-btn.refresh{
+  background:linear-gradient(135deg,var(--accent),#0066ff);
+  box-shadow:0 6px 18px rgba(0,229,255,0.2)
+}
+
+/* Table (compact & even columns) */
+.table-container{background:var(--card);border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-bottom:30px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:1100px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px;color:var(--muted);word-wrap:break-word}
+th{background:rgba(255,255,255,0.02);text-transform:uppercase;font-weight:700;letter-spacing:0.6px;color:var(--muted)}
+tbody tr:hover{background:rgba(0,229,255,0.02)}
+.status-Pending{background:rgba(245,158,11,0.04);border-left:3px solid rgba(245,158,11,0.12)}
+.status-Resolved{background:rgba(16,185,129,0.04);border-left:3px solid rgba(16,185,129,0.12)}
+.status-Closed{background:rgba(0,229,255,0.04);border-left:3px solid rgba(0,229,255,0.12)}
+.status-Pending.overdue-ticket{background:rgba(239,68,68,0.06) !important;border-left:3px solid rgba(239,68,68,0.12) !important;position:relative}
+
+/* compact cells */
+.td-small{font-size:13px;color:var(--text)}
+.jira-link{color:var(--accent);text-decoration:none;font-weight:600}
+.jira-link:hover{text-decoration:underline;color:#00b4d8}
+
+/* Overdue badge (small) */
+.overdue-badge{position:absolute;left:-22px;top:50%;transform:translateY(-50%);background:var(--danger);color:white;padding:3px 7px;border-radius:6px;font-size:11px;font-weight:700;box-shadow:0 6px 18px rgba(255,77,79,0.1)}
+
+/* Footer signature unified */
+.footer{display:flex;justify-content:center;padding:18px 0;color:var(--muted);border-top:1px solid var(--border);margin-top:18px}
+.footer .sig{display:inline-flex;gap:10px;align-items:center;padding:10px 14px;border-radius:10px;background:var(--sig-bg);border:1px solid rgba(139,92,246,0.06)}
+.footer .sig strong{color:var(--accent);font-weight:800}
+.footer .sig small{color:var(--muted);font-weight:600}
+
+/* No tickets central card */
+.no-tickets{padding:42px 28px;text-align:center;color:var(--muted)}
+.no-tickets h3{color:var(--text);margin-top:8px;font-size:20px}
+.refresh-btn{margin-top:18px;background:linear-gradient(135deg,var(--accent),#0066ff);color:#00101a;border:none;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+
+/* Modals */
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(11,15,26,0.96);display:flex;align-items:center;justify-content:center;z-index:10000;padding:20px;backdrop-filter:blur(8px)}
+.modal.hidden{display:none}
+.modal-box{background:var(--card);border-radius:12px;padding:20px;width:100%;max-width:1100px;max-height:86vh;overflow-y:auto;border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,0.6)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-header h2{font-size:20px;color:var(--text)}
+.modal-actions{display:flex;gap:8px;align-items:center;margin-top:12px}
+.modal-section{margin:12px 0;padding:10px;border-radius:8px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02)}
+
+/* Agent detail modal specific */
+.agent-stats{display:flex;gap:12px;flex-wrap:wrap}
+.agent-stat{background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;min-width:140px;text-align:center}
+.agent-stat .num{font-weight:800;color:var(--text);font-size:20px}
+.agent-filter{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.select, .select-small{background:rgba(255,255,255,0.03);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px}
+.select-small{padding:6px 8px;font-size:13px}
+
+/* compact search results layout */
+.search-table{width:100%;border-collapse:collapse}
+.search-table td, .search-table th{padding:10px;font-size:13px;border-bottom:1px solid var(--border)}
+
+/* Overdue agents list sorting UI */
+.overdue-agents-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.overdue-agent-card{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02);margin-bottom:8px}
+
+/* ========== ENHANCED LOADING SCREEN ========== */
+#loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(11, 15, 26, 0.98);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  backdrop-filter: blur(10px);
+}
+
+.loader-content {
+  text-align: center;
+  padding: 40px;
+  background: rgba(18, 24, 38, 0.8);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  max-width: 400px;
+  width: 90%;
+}
+
+.loader-spinner {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 25px;
+  position: relative;
+}
+
+.spinner-ring {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.spinner-ring:nth-child(1) {
+  border: 6px solid rgba(0, 229, 255, 0.1);
+  border-top: 6px solid var(--accent);
+  animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+
+.spinner-ring:nth-child(2) {
+  border: 6px solid rgba(139, 92, 246, 0.1);
+  border-top: 6px solid #8b5cf6;
+  animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite 0.1s;
+}
+
+.spinner-ring:nth-child(3) {
+  border: 6px solid rgba(16, 185, 129, 0.1);
+  border-top: 6px solid var(--success);
+  animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite 0.2s;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loader-text {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, var(--accent), #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.loader-subtext {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 15px;
+}
+
+.loader-progress {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 3px;
+  margin-top: 20px;
+  overflow: hidden;
+}
+
+.loader-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #8b5cf6);
+  border-radius: 3px;
+  width: 0%;
+  animation: progress 2s ease-in-out infinite;
+}
+
+@keyframes progress {
+  0% { width: 0%; transform: translateX(-100%); }
+  50% { width: 60%; }
+  100% { width: 100%; transform: translateX(0%); }
+}
+
+.loader-dots {
+  display: inline-block;
+  margin-left: 5px;
+}
+
+.loader-dots span {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin: 0 2px;
+  animation: dots 1.4s infinite ease-in-out both;
+}
+
+.loader-dots span:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.loader-dots span:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+@keyframes dots {
+  0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+.loader-success {
+  color: var(--success);
+  font-size: 24px;
+  margin-bottom: 15px;
+}
+
+.loader-error {
+  color: var(--danger);
+  font-size: 24px;
+  margin-bottom: 15px;
+}
+
+/* Save button */
+.save-btn{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:linear-gradient(135deg,var(--success),#0d9668);
+  color:white;
+  border:none;
+  padding:14px 28px;
+  border-radius:12px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 10px 25px rgba(16,185,129,0.3);
+  z-index:1000;
+  transition:all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.save-btn:hover{
+  transform:translateY(-5px) scale(1.05);
+  box-shadow:0 15px 35px rgba(16,185,129,0.4);
+}
+
+/* responsive */
+@media (max-width:1200px){.dashboard-counters{grid-template-columns:repeat(2,1fr)}.buttons-grid{grid-template-columns:repeat(3,1fr)}.agent-stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:768px){.header{flex-direction:column}.header-center{order:1;text-align:left;width:100%}.header-right{order:2;width:100%;justify-content:flex-start}.user-profile{order:3;width:100%}.buttons-grid{grid-template-columns:repeat(2,1fr)}.filter-controls{grid-template-columns:1fr}}
+@media (max-width:480px){.dashboard-counters{grid-template-columns:1fr}.counter-card{padding:12px}.header-title{font-size:22px}.buttons-grid{grid-template-columns:1fr}.agent-overview-header{flex-direction:column}}
+
+.header-title,
+.counter-value,
+.buttons-title,
+.btn-enhanced,
+.save-btn,
+.agent-stat-value {
+  font-family:'Space Grotesk','Manrope',Arial,sans-serif;
+}
+
+.header,
+.buttons-section,
+.agent-overview-section,
+.table-container.enhanced,
+#loader .loader-content {
+  box-shadow:0 22px 48px rgba(3,10,14,0.32);
+}
+
+.header{
+  background:linear-gradient(135deg, rgba(13,32,41,0.95), rgba(9,24,31,0.9));
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:22px 24px;
+  margin-bottom:24px;
+}
+
+.buttons-section,
+.agent-overview-section,
+.table-container.enhanced {
+  background:linear-gradient(180deg, rgba(13,32,41,0.94), rgba(11,27,35,0.96));
+  border:1px solid var(--border);
+}
+
+.counter-card.total{
+  background:linear-gradient(145deg, rgba(56,189,248,0.1), rgba(56,189,248,0.03));
+  border-color:rgba(56,189,248,0.35);
+}
+
+.search-input,
+.filter-select,
+.filter-input,
+textarea,
+select {
+  border-color: var(--border) !important;
+}
+
+.tickets-board{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin-top:18px;
+}
+
+.tickets-board.hidden{
+  display:none !important;
+}
+
+.board-column{
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:rgba(255,255,255,0.02);
+  padding:14px;
+  min-height:280px;
+}
+
+.board-column-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+  font-family:'Space Grotesk','Manrope',Arial,sans-serif;
+  font-weight:700;
+}
+
+.board-count{
+  font-size:12px;
+  color:var(--muted);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:4px 10px;
+}
+
+.board-stack{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.ticket-card{
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:14px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+}
+
+.ticket-card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+  margin-bottom:10px;
+}
+
+.ticket-card-jira{
+  font-family:'Space Grotesk','Manrope',Arial,sans-serif;
+  font-weight:700;
+  color:var(--text);
+  text-decoration:none;
+}
+
+.ticket-card-agent{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.ticket-card-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:10px;
+}
+
+.ticket-card-label{
+  font-size:11px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+}
+
+.ticket-card-value{
+  font-size:13px;
+  color:var(--text);
+  margin-top:2px;
+}
+
+.ticket-card-note{
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid rgba(148,184,199,0.12);
+  color:#d7f6f8;
+  font-size:12px;
+}
+
+.agents-board{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+  gap:16px;
+  margin-top:18px;
+}
+
+.agents-board.hidden{
+  display:none !important;
+}
+
+.team-card{
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.team-card-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+}
+
+.team-card-name{
+  font-family:'Space Grotesk','Manrope',Arial,sans-serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--text);
+}
+
+.team-card-sub{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:4px;
+}
+
+.team-pill{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:44px;
+  height:32px;
+  padding:0 12px;
+  border-radius:999px;
+  background:rgba(52,211,153,0.12);
+  border:1px solid rgba(52,211,153,0.22);
+  color:var(--text);
+  font-weight:700;
+  font-size:12px;
+}
+
+.team-metrics{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:10px;
+}
+
+.team-metric{
+  padding:12px;
+  border-radius:14px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+}
+
+.team-metric-label{
+  color:var(--muted);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+}
+
+.team-metric-value{
+  color:var(--text);
+  font-size:20px;
+  font-weight:800;
+  margin-top:4px;
+}
+
+.team-card-actions{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-top:auto;
+}
+
+.team-card-score{
+  font-size:12px;
+  color:var(--muted);
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="user-profile">
+      <div class="user-circle" id="userCircle">TL</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">Team Leader</div>
+        <div class="user-role" id="userRole">Team Leader</div>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="header-title"><i class="fas fa-ticket-alt"></i> Team Tickets Dashboard</div>
+      <div class="welcome-text" id="welcomeText">Welcome Team Leader 🔥</div>
+    </div>
+
+    <div class="header-right">
+      <input type="text" id="globalSearch" class="search-input" placeholder="Search all tickets..." oninput="filterTickets()">
+      <button class="action-btn refresh logout-btn" onclick="logout()" title="Logout / Full reload">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- ========== ENHANCED DASHBOARD COUNTERS ========== -->
+  <div class="dashboard-counters">
+    <!-- Pending Card -->
+    <div class="counter-card pending" onclick="filterByDashboard('Pending')" id="pendingCard">
+      <div class="counter-header">
+        <div class="counter-icon pending"><i class="fas fa-clock"></i></div>
+        <div class="counter-info">
+          <div class="counter-title"><i class="fas fa-filter"></i> PENDING</div>
+          <div class="counter-value" id="pendingCount">0</div>
+          <div class="overdue-indicator hidden" id="overdueIndicator">
+            <i class="fas fa-exclamation-triangle"></i> <span id="overdueCount">0</span> OVERDUE
+          </div>
+          <div class="counter-trend trend-down hidden" id="pendingTrend">
+            <i class="fas fa-arrow-up"></i> 12% from last week
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Resolved Card -->
+    <div class="counter-card resolved" onclick="filterByDashboard('Resolved')" id="resolvedCard">
+      <div class="counter-header">
+        <div class="counter-icon resolved"><i class="fas fa-check-circle"></i></div>
+        <div class="counter-info">
+          <div class="counter-title"><i class="fas fa-filter"></i> RESOLVED</div>
+          <div class="counter-value" id="resolvedCount">0</div>
+          <div class="counter-trend trend-up hidden" id="resolvedTrend">
+            <i class="fas fa-arrow-up"></i> 8% from last week
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Closed Card -->
+    <div class="counter-card closed" onclick="filterByDashboard('Closed')" id="closedCard">
+      <div class="counter-header">
+        <div class="counter-icon closed"><i class="fas fa-archive"></i></div>
+        <div class="counter-info">
+          <div class="counter-title"><i class="fas fa-filter"></i> CLOSED</div>
+          <div class="counter-value" id="closedCount">0</div>
+          <div class="counter-trend trend-up hidden" id="closedTrend">
+            <i class="fas fa-arrow-up"></i> 5% from last week
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Total Card -->
+    <div class="counter-card total" onclick="filterByDashboard('ALL')" id="totalCard">
+      <div class="counter-header">
+        <div class="counter-icon total"><i class="fas fa-ticket-alt"></i></div>
+        <div class="counter-info">
+          <div class="counter-title"><i class="fas fa-filter"></i> TOTAL TICKETS</div>
+          <div class="counter-value" id="totalCount">0</div>
+          <div class="counter-trend trend-up hidden" id="totalTrend">
+            <i class="fas fa-arrow-up"></i> 15% from last week
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENHANCED BUTTONS SYSTEM -->
+  <section class="buttons-section">
+    <div class="buttons-title">
+      <i class="fas fa-bolt"></i> Quick Actions
+    </div>
+    <div class="buttons-grid">
+      <button class="btn-enhanced primary" onclick="createNewTicket()">
+        <i class="fas fa-plus-circle"></i>
+        <span>New Ticket</span>
+        <div class="btn-badge">5</div>
+      </button>
+      
+      <button class="btn-enhanced success" onclick="generateReport()">
+        <i class="fas fa-chart-bar"></i>
+        <span>Generate Report</span>
+      </button>
+      
+      <button class="btn-enhanced info" onclick="viewSchedule()">
+        <i class="fas fa-calendar-check"></i>
+        <span>My Schedule</span>
+      </button>
+      
+      <button class="btn-enhanced warning" onclick="viewAssignedTickets()">
+        <i class="fas fa-tasks"></i>
+        <span>Focus Queue</span>
+        <div class="btn-badge" id="focusQueueBadge">0</div>
+      </button>
+      
+      <button class="btn-enhanced secondary" onclick="openAgentsModal()">
+        <i class="fas fa-users"></i>
+        <span>Agents Overview</span>
+      </button>
+      
+      <button class="btn-enhanced danger" onclick="openOverdueModal()">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>Urgent</span>
+        <div class="btn-badge" id="urgentBadge">0</div>
+      </button>
+    </div>
+    
+    <div class="buttons-title" style="margin-top: 30px;">
+      <i class="fas fa-filter"></i> Filter Tickets
+    </div>
+    <div class="filter-buttons">
+      <button class="filter-btn active" onclick="filterByStatus('ALL')" id="filterAll">
+        <i class="fas fa-layer-group"></i> All Tickets
+        <span class="count" id="allCount">(0)</span>
+      </button>
+      <button class="filter-btn" onclick="filterByStatus('Pending')" id="filterPending">
+        <i class="fas fa-clock"></i> Pending
+        <span class="count" id="pendingFilterCount">(0)</span>
+      </button>
+      <button class="filter-btn" onclick="filterByStatus('Resolved')" id="filterResolved">
+        <i class="fas fa-check-circle"></i> Resolved
+        <span class="count" id="resolvedFilterCount">(0)</span>
+      </button>
+      <button class="filter-btn" onclick="filterByStatus('Closed')" id="filterClosed">
+        <i class="fas fa-archive"></i> Closed
+        <span class="count" id="closedFilterCount">(0)</span>
+      </button>
+      <button class="filter-btn" onclick="filterByPriority('High')" id="filterHigh">
+        <i class="fas fa-arrow-up"></i> High Priority
+        <span class="count" id="highPriorityCount">(0)</span>
+      </button>
+      <button class="filter-btn" onclick="filterByDays('Overdue')" id="filterOverdue">
+        <i class="fas fa-exclamation-circle"></i> Overdue
+        <span class="count" id="overdueFilterCount">(0)</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ENHANCED AGENT OVERVIEW SECTION -->
+  <section class="agent-overview-section" id="agentOverviewSection">
+    <div class="agent-overview-header">
+      <div class="agent-profile-compact" id="agentProfile">
+        <div class="agent-avatar-medium" id="agentAvatar">
+          <i class="fas fa-crown"></i>
+        </div>
+        <div class="agent-info-compact">
+          <div class="agent-name-compact" id="agentName">Team Leader</div>
+          <div class="agent-details">
+            <span id="agentEmail">team.leader@company.com</span>
+            <span id="agentId">ID: TL-001</span>
+            <span><i class="fas fa-star" style="color: var(--warning);"></i> Super Admin</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="agent-stats-grid" id="agentStatsGrid">
+        <div class="agent-stat-card">
+          <div class="agent-stat-label">AVG RESOLUTION</div>
+          <div class="agent-stat-value" id="avgResolutionTime">1.6d</div>
+          <div class="trend-indicator trend-down">
+            <i class="fas fa-arrow-down"></i> 12% faster
+          </div>
+        </div>
+        
+        <div class="agent-stat-card">
+          <div class="agent-stat-label">SATISFACTION</div>
+          <div class="agent-stat-value" id="satisfactionRate">96%</div>
+          <div class="trend-indicator trend-up">
+            <i class="fas fa-arrow-up"></i> 3% increase
+          </div>
+        </div>
+        
+        <div class="agent-stat-card">
+          <div class="agent-stat-label">ACTIVE TICKETS</div>
+          <div class="agent-stat-value" id="activeTickets">41</div>
+          <div class="trend-indicator" style="color: var(--danger);">
+            <i class="fas fa-exclamation-circle"></i> 5 overdue
+          </div>
+        </div>
+        
+        <div class="agent-stat-card">
+          <div class="agent-stat-label">EFFICIENCY</div>
+          <div class="agent-stat-value" id="efficiencyScore">8.4/10</div>
+          <div class="trend-indicator trend-up">
+            <i class="fas fa-chart-line"></i> Above avg
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Advanced Filter System -->
+    <div class="filter-system">
+      <div class="filter-controls">
+        <div class="filter-group">
+          <label class="filter-label">Sort By</label>
+          <select class="filter-select" id="sortBy" onchange="applyAdvancedSorting()">
+            <option value="date_desc">Date (Newest First)</option>
+            <option value="date_asc">Date (Oldest First)</option>
+            <option value="priority_desc">Priority (High to Low)</option>
+            <option value="priority_asc">Priority (Low to High)</option>
+            <option value="agent_asc">Agent (A to Z)</option>
+            <option value="agent_desc">Agent (Z to A)</option>
+            <option value="status">Status</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label class="filter-label">Filter Status</label>
+          <select class="filter-select" id="filterStatusAdvanced" onchange="applyAdvancedFilters()">
+            <option value="ALL">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label class="filter-label">Time Range</label>
+          <select class="filter-select" id="filterTimeRange" onchange="applyAdvancedFilters()">
+            <option value="ALL">All Time</option>
+            <option value="TODAY">Today</option>
+            <option value="WEEK">This Week</option>
+            <option value="MONTH">This Month</option>
+            <option value="OVERDUE">Overdue (3+ days)</option>
+          </select>
+        </div>
+        
+        <div class="filter-group">
+          <label class="filter-label">Smart Search</label>
+          <input type="text" class="filter-input" id="smartSearch" placeholder="Search tickets..." oninput="applyAdvancedFilters()">
+        </div>
+      </div>
+      
+      <div class="view-toggle-row">
+        <div>
+          <span class="sort-label">View Mode:</span>
+          <div class="view-toggle">
+            <button class="view-btn active" id="tableViewBtn" onclick="setViewMode('table')">
+              <i class="fas fa-table"></i> Table
+            </button>
+            <button class="view-btn" id="gridViewBtn" onclick="setViewMode('grid')">
+              <i class="fas fa-th-large"></i> Board
+            </button>
+            <button class="view-btn" id="teamViewBtn" onclick="setViewMode('team')">
+              <i class="fas fa-users"></i> Team
+            </button>
+          </div>
+        </div>
+        
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <select class="filter-select" id="savedPresetSelect" onchange="applySavedPreset(this.value)" style="min-width:170px">
+            <option value="">Saved Presets</option>
+          </select>
+          <button class="btn-enhanced info" onclick="saveFilterPreset()" style="padding: 8px 16px; font-size: 12px;">
+            <i class="fas fa-save"></i> Save Preset
+          </button>
+          <button class="btn-enhanced light" onclick="resetAdvancedFilters()" style="padding: 8px 16px; font-size: 12px;">
+            <i class="fas fa-redo"></i> Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Action Buttons -->
+  <div class="action-bar">
+    <button class="action-btn agents" onclick="openAgentsModal()"><i class="fas fa-users"></i> Agents Overview</button>
+    <button class="action-btn overdue" onclick="openOverdueModal()"><i class="fas fa-bell"></i> Send Overdue Alerts</button>
+    <button class="action-btn refresh" id="refreshBtn" onclick="refreshTickets()"><i class="fas fa-sync-alt"></i> Refresh All</button>
+  </div>
+
+  <!-- Enhanced Tickets Table -->
+  <div class="table-container enhanced">
+    <div id="noTicketsMessage" class="no-tickets hidden">
+      <i class="fas fa-inbox" style="font-size:40px;color:var(--accent)"></i>
+      <h3>No Tickets Found</h3>
+      <p>There are no tickets matching your current filters</p>
+      <button class="refresh-btn" onclick="refreshTickets()" id="refreshEmptyBtn"><i class="fas fa-sync-alt"></i> Refresh Tickets</button>
+    </div>
+
+    <table class="enhanced-table" id="ticketsTable">
+      <thead>
+        <tr>
+          <th style="width:10%;">Date</th>
+          <th style="width:12%;">Jira</th>
+          <th style="width:14%;">Agent</th>
+          <th style="width:14%;">Customer</th>
+          <th style="width:10%;">Priority</th>
+          <th style="width:10%;">Status</th>
+          <th style="width:15%;">Jira Comment</th>
+          <th style="width:15%;">Leader Comment</th>
+        </tr>
+      </thead>
+      <tbody id="ticketsTableBody"></tbody>
+    </table>
+
+    <div id="ticketsBoard" class="tickets-board hidden"></div>
+    <div id="agentsBoard" class="agents-board hidden"></div>
+  </div>
+
+  <!-- Footer / signature -->
+  <div class="footer">
+    <div class="sig">
+      <div><strong>Talal Alsharari</strong></div>
+      <div><small>Jira Tracking • Support & Ticket Monitoring</small></div>
+    </div>
+  </div>
+</div>
+
+<!-- Enhanced Loading Screen -->
+<div id="loader" class="hidden">
+  <div class="loader-content">
+    <button onclick="forceHideLoader()" style="
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--danger);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      font-weight: bold;
+      z-index: 100000;
+    ">X</button>
+    
+    <div class="loader-spinner">
+      <div class="spinner-ring"></div>
+      <div class="spinner-ring"></div>
+      <div class="spinner-ring"></div>
+    </div>
+    
+    <div class="loader-text">Loading Dashboard</div>
+    <div class="loader-subtext">
+      Fetching team data<span class="loader-dots">
+        <span></span><span></span><span></span>
+      </span>
+    </div>
+    
+    <div class="loader-progress">
+      <div class="loader-progress-bar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Save button -->
+<button class="save-btn" id="saveBtn" onclick="saveChanges()"><i class="fas fa-save"></i> Save All Changes</button>
+
+<!-- Agents Modal -->
+<div id="agentsModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2><i class="fas fa-users"></i> Agents Overview</h2>
+      <div>
+        <button class="modal-btn primary" onclick="refreshAgents()"><i class="fas fa-sync-alt"></i> Refresh</button>
+        <button class="modal-btn close" onclick="closeAgentsModal()"><i class="fas fa-times-circle"></i> Close</button>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <table class="agents-table" style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr>
+            <th style="width:28%;text-align:left;padding:10px;color:var(--muted)">Agent</th>
+            <th style="width:20%;text-align:left;padding:10px;color:var(--muted)">Email</th>
+            <th style="width:12%;text-align:center;padding:10px;color:var(--muted)">Total</th>
+            <th style="width:12%;text-align:center;padding:10px;color:var(--muted)">Pending</th>
+            <th style="width:10%;text-align:center;padding:10px;color:var(--muted)">Overdue</th>
+            <th style="width:9%;text-align:center;padding:10px;color:var(--muted)">Resolved</th>
+            <th style="width:9%;text-align:center;padding:10px;color:var(--muted)">Closed</th>
+          </tr>
+        </thead>
+        <tbody id="agentsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Agent Detail Modal -->
+<div id="agentDetailModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="agentDetailTitle"><i class="fas fa-user"></i> Agent Details</h2>
+      <div>
+        <select id="agentDetailStatusFilter" class="select-small" onchange="applyAgentDetailFilters()">
+          <option value="ALL">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Closed">Closed</option>
+        </select>
+        <select id="agentDetailSort" class="select-small" onchange="applyAgentDetailFilters()">
+          <option value="date_desc">Date ↓</option>
+          <option value="date_asc">Date ↑</option>
+        </select>
+        <button class="modal-btn close" onclick="closeAgentDetailModal()"><i class="fas fa-times-circle"></i> Close</button>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div style="flex:1">
+          <div id="agentDetailHeader" style="font-weight:700;color:var(--text)"></div>
+          <div style="color:var(--muted);font-size:13px;margin-top:6px" id="agentDetailSub"></div>
+        </div>
+        <div style="min-width:320px">
+          <div class="agent-stats" id="agentStatsContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <h3 style="font-size:15px;margin-bottom:8px;color:var(--muted)">Tickets</h3>
+      <div style="overflow:auto;max-height:380px">
+        <table id="agentTicketsTable" class="search-table" style="width:100%;border-collapse:collapse">
+          <thead>
+            <tr>
+              <th style="width:12%;">Date</th>
+              <th style="width:16%;">Jira</th>
+              <th style="width:20%;">Customer</th>
+              <th style="width:12%;">Status</th>
+              <th style="width:20%;">Jira Comment</th>
+              <th style="width:20%;">Leader Comment</th>
+            </tr>
+          </thead>
+          <tbody id="agentTicketsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <h3 style="font-size:15px;margin-bottom:8px;color:var(--muted)">Comparison with Team</h3>
+      <div id="agentComparison" style="display:flex;gap:12px;flex-wrap:wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Overdue Modal (agents view + sorting dropdown) -->
+<div id="overdueModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2><i class="fas fa-exclamation-triangle" style="color:var(--danger)"></i> Overdue Tickets (≥ 3 days)</h2>
+      <div>
+        <select id="overdueAgentsSort" class="select-small" onchange="renderOverdueAgentsList()">
+          <option value="by_overdue_desc">Most Overdue</option>
+          <option value="by_pending_desc">Most Pending</option>
+          <option value="by_total_desc">Most Tickets</option>
+          <option value="by_resolved_desc">Most Resolved</option>
+          <option value="by_closed_desc">Most Closed</option>
+        </select>
+        <button class="modal-btn primary" onclick="sendSelectedOverdue()" id="sendSelectedBtn"><i class="fas fa-paper-plane"></i> Send Selected</button>
+        <button class="modal-btn danger" onclick="sendAllOverdue()" id="sendAllBtn"><i class="fas fa-bell"></i> Send All</button>
+        <button class="modal-btn close" onclick="closeOverdueModal()"><i class="fas fa-times-circle"></i> Close</button>
+      </div>
+    </div>
+    <div class="modal-section">
+      <div id="overdueSummary">Loading...</div>
+      <div class="modal-actions" style="margin-top:8px;">
+        <input id="overdueAgentSearch" class="select-small" style="min-width:220px" placeholder="Filter agents..." oninput="renderOverdueAgentsList()">
+      </div>
+      <div id="overdueAgentsList" style="margin-top:12px;max-height:420px;overflow:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const APP_BASE_URL = <?!= JSON.stringify(appBaseUrl) ?>;
+const NEW_TICKET_FORM_URL = <?!= JSON.stringify(newTicketFormUrl) ?>;
+
+function navigateTop(url) {
+  try {
+    window.location.assign(url);
+  } catch (e) {
+    window.location.href = url;
+  }
+}
+
+/* State */
+const LEADER_VIEW_STORAGE_KEY = 'leader-view-state-v2';
+let tickets = [];
+let currentOPS = '';
+let currentRole = 'leader';
+let sessionToken = '';
+let isRefreshing = false;
+let agentsData = [];
+let contactsByOps = {};
+let overdueTickets = [];
+let overdueAgentsStats = []; // aggregated by agent
+let currentAgentTickets = [];
+let currentAgentId = '';
+let currentFilters = {
+  status: 'ALL',
+  timeRange: 'ALL',
+  searchTerm: '',
+  priority: 'ALL',
+  queueMode: 'ALL'
+};
+let currentSort = 'date_desc';
+let currentViewMode = 'table';
+let activeDashboardFilter = 'ALL'; // Track active dashboard card
+let loadTimeout = null;
+let loaderDefaultContent = '';
+let leaderSearchTimer = null;
+
+function getAuthPayload() {
+  return {
+    ops: currentOPS || '',
+    role: currentRole || 'leader',
+    sessionToken: sessionToken || ''
+  };
+}
+
+function safeUrl(value) {
+  const url = (value || '').toString().trim();
+  return /^https?:\/\//i.test(url) ? url : '';
+}
+
+function hydrateLeaderTickets(list) {
+  return (list || []).map(ticket => {
+    const next = Object.assign({}, ticket);
+    next.searchText = ticket.searchText || [
+      ticket.date,
+      ticket.jira,
+      ticket.customerName,
+      ticket.customerNumber,
+      ticket.opsFull,
+      ticket.opsId,
+      ticket.status,
+      ticket.priority,
+      ticket.jiraComment,
+      ticket.leaderComment
+    ].join(' ').toLowerCase();
+    next.dateMs = typeof ticket.dateMs === 'number' ? ticket.dateMs : (Date.parse(ticket.date || '') || 0);
+    next.priorityRank = typeof ticket.priorityRank === 'number' ? ticket.priorityRank : ({ High: 3, Medium: 2, Low: 1 })[ticket.priority] || 0;
+    next.statusRank = typeof ticket.statusRank === 'number' ? ticket.statusRank : ({ Pending: 3, Resolved: 2, Closed: 1 })[ticket.status] || 0;
+    next.dueSoon = typeof ticket.dueSoon === 'boolean' ? ticket.dueSoon : (ticket.status === 'Pending' && Number(ticket.daysPending || 0) === 2);
+    next.needsAttention = typeof ticket.needsAttention === 'boolean' ? ticket.needsAttention : Boolean(ticket.isOverdue || next.dueSoon);
+    return next;
+  });
+}
+
+function rebuildContactsLookup() {
+  contactsByOps = {};
+  (agentsData || []).forEach(agent => {
+    const key = normalizeOps(agent.opsId);
+    if (!key) return;
+    contactsByOps[key] = {
+      email: agent.email || '',
+      name: agent.name || agent.opsFull || agent.opsId || key
+    };
+  });
+}
+
+function persistLeaderViewState() {
+  try {
+    localStorage.setItem(LEADER_VIEW_STORAGE_KEY, JSON.stringify({
+      filters: currentFilters,
+      sort: currentSort,
+      viewMode: currentViewMode
+    }));
+  } catch (e) {}
+}
+
+function restoreLeaderViewState() {
+  try {
+    const raw = localStorage.getItem(LEADER_VIEW_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return;
+    currentFilters = Object.assign({}, currentFilters, parsed.filters || {});
+    currentSort = parsed.sort || currentSort;
+    currentViewMode = ['table', 'grid', 'team'].includes(parsed.viewMode) ? parsed.viewMode : currentViewMode;
+    activeDashboardFilter = currentFilters.status || 'ALL';
+  } catch (e) {}
+}
+
+function syncLeaderControls() {
+  const sortBy = document.getElementById('sortBy');
+  const status = document.getElementById('filterStatusAdvanced');
+  const timeRange = document.getElementById('filterTimeRange');
+  const smartSearch = document.getElementById('smartSearch');
+  const globalSearch = document.getElementById('globalSearch');
+
+  if (sortBy && sortBy.value !== currentSort) sortBy.value = currentSort;
+  if (status && status.value !== currentFilters.status) status.value = currentFilters.status;
+  if (timeRange && timeRange.value !== currentFilters.timeRange) timeRange.value = currentFilters.timeRange;
+  if (smartSearch && smartSearch.value !== currentFilters.searchTerm) smartSearch.value = currentFilters.searchTerm;
+  if (globalSearch && globalSearch.value !== currentFilters.searchTerm) globalSearch.value = currentFilters.searchTerm;
+
+  document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+  const activeBtnId = currentViewMode === 'grid' ? 'gridViewBtn' : (currentViewMode === 'team' ? 'teamViewBtn' : 'tableViewBtn');
+  const activeBtn = document.getElementById(activeBtnId);
+  if (activeBtn) activeBtn.classList.add('active');
+}
+
+function buildVisibleAgentsFromTickets(sourceTickets) {
+  const map = {};
+  (sourceTickets || []).forEach(ticket => {
+    const key = normalizeOps(ticket.opsId) || ticket.opsId || 'Unknown';
+    const contact = contactsByOps[key] || {};
+    if (!map[key]) {
+      map[key] = {
+        opsId: ticket.opsId || key,
+        opsFull: ticket.opsFull || contact.name || key,
+        email: contact.email || '',
+        total: 0,
+        pending: 0,
+        overdue: 0,
+        dueSoon: 0,
+        resolved: 0,
+        closed: 0,
+        pendingDaysTotal: 0
+      };
+    }
+
+    const agent = map[key];
+    agent.total++;
+    if (ticket.status === 'Pending') {
+      agent.pending++;
+      agent.pendingDaysTotal += ticket.daysPending || 0;
+      if (ticket.isOverdue) agent.overdue++;
+      if (ticket.dueSoon) agent.dueSoon++;
+    } else if (ticket.status === 'Resolved') {
+      agent.resolved++;
+    } else if (ticket.status === 'Closed') {
+      agent.closed++;
+    }
+  });
+
+  return Object.keys(map).map(key => {
+    const agent = map[key];
+    agent.avgPendingDays = agent.pending ? Math.round((agent.pendingDaysTotal / agent.pending) * 10) / 10 : 0;
+    agent.completionRate = agent.total ? Math.round(((agent.resolved + agent.closed) / agent.total) * 100) : 0;
+    delete agent.pendingDaysTotal;
+    return agent;
+  }).sort((a, b) => (b.overdue - a.overdue) || (b.pending - a.pending) || (b.total - a.total));
+}
+
+function scheduleLeaderFiltering() {
+  if (leaderSearchTimer) clearTimeout(leaderSearchTimer);
+  leaderSearchTimer = setTimeout(() => filterAndRenderTickets(), 120);
+}
+
+function renderCurrentView(filtered) {
+  const table = document.getElementById('ticketsTable');
+  const board = document.getElementById('ticketsBoard');
+  const agentsBoard = document.getElementById('agentsBoard');
+  if (currentViewMode === 'table') {
+    if (table) table.style.display = 'table';
+    if (board) board.classList.add('hidden');
+    if (agentsBoard) agentsBoard.classList.add('hidden');
+    renderTicketsTable(filtered);
+    return;
+  }
+  if (currentViewMode === 'team') {
+    if (table) table.style.display = 'none';
+    if (board) board.classList.add('hidden');
+    if (agentsBoard) agentsBoard.classList.remove('hidden');
+    renderAgentsBoard(filtered);
+    return;
+  }
+  if (table) table.style.display = 'none';
+  if (board) board.classList.remove('hidden');
+  if (agentsBoard) agentsBoard.classList.add('hidden');
+  renderTicketsBoard(filtered);
+}
+
+function renderAgentsBoard(filtered = tickets) {
+  const board = document.getElementById('agentsBoard');
+  const noMsg = document.getElementById('noTicketsMessage');
+  if (!board) return;
+
+  const visibleAgents = buildVisibleAgentsFromTickets(filtered);
+  if (!visibleAgents.length) {
+    board.innerHTML = '';
+    board.classList.add('hidden');
+    if (noMsg) noMsg.classList.remove('hidden');
+    return;
+  }
+
+  if (noMsg) noMsg.classList.add('hidden');
+  board.classList.remove('hidden');
+
+  board.innerHTML = visibleAgents.map(agent => {
+    const rawName = (agent.opsFull && agent.opsFull.length > 6) ? agent.opsFull.substring(6).trim() : (agent.opsFull || agent.opsId || '-');
+    const displayName = escapeHtml(rawName);
+    const safeName = escapeForAttr(rawName);
+    const safeOpsId = escapeForAttr(agent.opsId || 'Unknown');
+    const workload = agent.total ? Math.round((((agent.pending + agent.overdue) / agent.total) * 100)) : 0;
+    return `
+      <article class="team-card">
+        <div class="team-card-header">
+          <div>
+            <div class="team-card-name">${displayName}</div>
+            <div class="team-card-sub">${escapeHtml(agent.email || agent.opsId || '-')}</div>
+          </div>
+          <span class="team-pill">${agent.total} total</span>
+        </div>
+        <div class="team-metrics">
+          <div class="team-metric">
+            <div class="team-metric-label">Pending</div>
+            <div class="team-metric-value" style="color:var(--warning)">${agent.pending || 0}</div>
+          </div>
+          <div class="team-metric">
+            <div class="team-metric-label">Overdue</div>
+            <div class="team-metric-value" style="color:${agent.overdue ? 'var(--danger)' : 'var(--text)'}">${agent.overdue || 0}</div>
+          </div>
+          <div class="team-metric">
+            <div class="team-metric-label">Due Soon</div>
+            <div class="team-metric-value">${agent.dueSoon || 0}</div>
+          </div>
+          <div class="team-metric">
+            <div class="team-metric-label">Completion</div>
+            <div class="team-metric-value">${agent.completionRate || 0}%</div>
+          </div>
+        </div>
+        <div class="team-card-actions">
+          <div class="team-card-score">Avg pending ${agent.avgPendingDays || 0}d | workload ${workload}%</div>
+          <button class="modal-btn primary" onclick="openAgentDetail('${safeOpsId}','${safeName}')">Open</button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function downloadTextFile(filename, text, mimeType = 'text/plain;charset=utf-8') {
+  const blob = new Blob([text], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+function csvCell(value) {
+  return `"${(value == null ? '' : String(value)).replace(/"/g, '""')}"`;
+}
+
+/* Enhanced Loader Functions */
+function showLoader(message = 'Loading Dashboard', subMessage = 'Fetching team data') {
+  const loader = document.getElementById('loader');
+  const content = loader ? loader.querySelector('.loader-content') : null;
+  if (content && !loaderDefaultContent) loaderDefaultContent = content.innerHTML;
+  if (content && loaderDefaultContent && !content.querySelector('.loader-spinner')) {
+    content.innerHTML = loaderDefaultContent;
+  }
+  const loaderText = loader.querySelector('.loader-text');
+  const loaderSubtext = loader.querySelector('.loader-subtext');
+  
+  if (loaderText) loaderText.textContent = message;
+  if (loaderSubtext) loaderSubtext.innerHTML = `${subMessage}<span class="loader-dots"><span></span><span></span><span></span></span>`;
+  
+  loader.style.display = 'flex';
+  loader.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function hideLoader(delay = 300) {
+  const loader = document.getElementById('loader');
+  if (!loader) return;
+  
+  // إلغاء أي timeout قيد التشغيل
+  if (loadTimeout) {
+    clearTimeout(loadTimeout);
+    loadTimeout = null;
+  }
+  
+  setTimeout(() => {
+    loader.classList.add('hidden');
+    document.body.style.overflow = 'auto';
+    
+    // تأكيد إخفاء اللودر
+    setTimeout(() => {
+      loader.style.display = 'none';
+    }, 1000);
+  }, delay);
+}
+
+function showLoaderSuccess(message = 'Successfully Loaded!', autoHide = true) {
+  const loader = document.getElementById('loader');
+  if (!loader) return;
+  
+  const content = loader.querySelector('.loader-content');
+  if (!content) return;
+  
+  content.innerHTML = `
+    <div class="loader-success">
+      <i class="fas fa-check-circle"></i>
+    </div>
+    <div class="loader-text">${message}</div>
+    <div class="loader-subtext">Redirecting to dashboard...</div>
+  `;
+  
+  if (autoHide) {
+    setTimeout(() => hideLoader(), 1500);
+  }
+}
+
+function showLoaderError(message = 'Failed to Load', retryCallback = null) {
+  const loader = document.getElementById('loader');
+  if (!loader) return;
+  
+  const content = loader.querySelector('.loader-content');
+  if (!content) return;
+  
+  content.innerHTML = `
+    <div class="loader-error">
+      <i class="fas fa-exclamation-circle"></i>
+    </div>
+    <div class="loader-text" style="color: var(--danger);">${message}</div>
+    <div class="loader-subtext">Please check your connection and try again</div>
+    <div style="margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+      <button class="btn-enhanced primary" onclick="retryLoad()">
+        <i class="fas fa-redo"></i> Retry
+      </button>
+      <button class="btn-enhanced light" onclick="forceHideLoader()">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+    </div>
+  `;
+}
+
+// دالة جديدة لإجبار إخفاء اللودر
+function forceHideLoader() {
+  const loader = document.getElementById('loader');
+  if (loader) {
+    loader.classList.add('hidden');
+    loader.style.display = 'none';
+    document.body.style.overflow = 'auto';
+  }
+  
+  // إلغاء أي timeout قيد التشغيل
+  if (loadTimeout) {
+    clearTimeout(loadTimeout);
+    loadTimeout = null;
+  }
+}
+
+function retryLoad() {
+  location.reload();
+}
+
+/* Helpers */
+function showToast(msg, type='info'){
+  const toast = document.getElementById('toast');
+  toast.innerHTML = '';
+  let icon='fas fa-info-circle', color='var(--accent)';
+  if(type==='success'){ icon='fas fa-check-circle'; color='var(--success)'; }
+  if(type==='error'){ icon='fas fa-exclamation-circle'; color='var(--danger)'; }
+  if(type==='warning'){ icon='fas fa-exclamation-triangle'; color='var(--warning)'; }
+  toast.innerHTML = `<i class="${icon}"></i> ${msg}`;
+  toast.style.color = color;
+  toast.classList.remove('hidden'); toast.classList.add('show');
+  setTimeout(()=>{ toast.classList.remove('show'); setTimeout(()=>toast.classList.add('hidden'),400); },3000);
+}
+
+/* Init: get OPS from URL/localStorage */
+function getOPSFromURL(){
+  try {
+    const urlParams = new URLSearchParams(window.location.search);
+    const ops = urlParams.get('ops') || localStorage.getItem('ops') || '';
+    const role = urlParams.get('role') || localStorage.getItem('role') || '';
+    const st = urlParams.get('st') || localStorage.getItem('sessionToken') || '';
+    
+    // إذا لم يكن هناك OPS ولا role، إخفاء اللودر والمتابعة
+    if(!ops && !st){
+      hideLoader();
+      const base = APP_BASE_URL;
+      navigateTop(base);
+      return;
+    }
+    
+    currentOPS = ops; 
+    currentRole = role || 'leader';
+    sessionToken = st;
+    restoreLeaderViewState();
+    refreshSavedPresetOptions();
+    syncLeaderControls();
+    
+    try{ 
+      localStorage.setItem('ops', ops || ''); 
+      localStorage.setItem('role', role || 'leader'); 
+      localStorage.setItem('sessionToken', st || ''); 
+    } catch(e){}
+    
+    loadTickets();
+  } catch (error) {
+    console.error('Error in getOPSFromURL:', error);
+    showToast('Failed to initialize application', 'error');
+    forceHideLoader();
+  }
+}
+
+/* Load tickets from server */
+function loadTickets(){
+  showLoader('Loading Tickets', 'Fetching latest data from Jira...');
+  
+  // إضافة timeout لمنع التحميل اللانهائي
+  loadTimeout = setTimeout(() => {
+    showToast('Connection timeout. Please check your internet connection and try again.', 'error');
+    forceHideLoader();
+    showLoaderError('Connection Timeout', loadTickets);
+  }, 30000); // 30 ثانية كحد أقصى
+  
+  google.script.run
+    .withSuccessHandler(function(res){
+      // إلغاء timeout عند النجاح
+      if (loadTimeout) {
+        clearTimeout(loadTimeout);
+        loadTimeout = null;
+      }
+      
+      // res: { role, tickets }
+      tickets = hydrateLeaderTickets(res.tickets || []);
+      currentRole = res.role || currentRole;
+      agentsData = res.agents || agentsData || [];
+      overdueTickets = res.overdue || [];
+      rebuildContactsLookup();
+      syncLeaderControls();
+      updateUserProfile();
+      updateCounters();
+      updateDashboardCards();
+      updateButtonCounts();
+      updateAgentOverview();
+      filterAndRenderTickets();
+      
+      setTimeout(() => {
+        showLoaderSuccess('Dashboard Loaded!');
+      }, 500);
+    })
+    .withFailureHandler(function(err){
+      // إلغاء timeout عند الفشل
+      if (loadTimeout) {
+        clearTimeout(loadTimeout);
+        loadTimeout = null;
+      }
+      
+      console.error('loadTickets error', err);
+      showLoaderError('Failed to load tickets', loadTickets);
+    })
+    .getDashboardData(getAuthPayload());
+}
+
+/* Update header */
+function updateUserProfile(){
+  document.getElementById('userName').textContent = 'Team Leader';
+  document.getElementById('userRole').textContent = 'Team Leader';
+  document.getElementById('welcomeText').textContent = 'Welcome Team Leader 🔥';
+  document.getElementById('userCircle').textContent = 'TL';
+}
+
+/* Update counters */
+function updateCounters(){
+  const pending = tickets.filter(t=>t.status==='Pending').length;
+  const resolved = tickets.filter(t=>t.status==='Resolved').length;
+  const closed = tickets.filter(t=>t.status==='Closed').length;
+  const total = tickets.length;
+  const overdue = tickets.filter(t=>t.status==='Pending' && t.isOverdue).length;
+  
+  document.getElementById('pendingCount').textContent = pending;
+  document.getElementById('resolvedCount').textContent = resolved;
+  document.getElementById('closedCount').textContent = closed;
+  document.getElementById('totalCount').textContent = total;
+  
+  const overEl = document.getElementById('overdueIndicator');
+  if(overdue>0){ 
+    overEl.classList.remove('hidden'); 
+    document.getElementById('overdueCount').textContent = overdue; 
+    document.querySelector('.counter-card.pending').classList.add('has-overdue'); 
+  } else{ 
+    overEl.classList.add('hidden'); 
+    document.querySelector('.counter-card.pending').classList.remove('has-overdue'); 
+  }
+}
+
+/* Update Dashboard Cards with active state */
+function updateDashboardCards() {
+  // Remove active class from all cards
+  document.querySelectorAll('.counter-card').forEach(card => {
+    card.classList.remove('active');
+  });
+  
+  // Add active class to the currently selected card
+  if (activeDashboardFilter === 'ALL') {
+    document.getElementById('totalCard').classList.add('active');
+  } else if (activeDashboardFilter === 'Pending') {
+    document.getElementById('pendingCard').classList.add('active');
+  } else if (activeDashboardFilter === 'Resolved') {
+    document.getElementById('resolvedCard').classList.add('active');
+  } else if (activeDashboardFilter === 'Closed') {
+    document.getElementById('closedCard').classList.add('active');
+  }
+}
+
+/* Update button counts */
+function updateButtonCounts(){
+  const pending = tickets.filter(t=>t.status==='Pending').length;
+  const resolved = tickets.filter(t=>t.status==='Resolved').length;
+  const closed = tickets.filter(t=>t.status==='Closed').length;
+  const total = tickets.length;
+  const overdue = tickets.filter(t=>t.status==='Pending' && t.isOverdue).length;
+  const highPriority = tickets.filter(t=>t.priority==='High').length;
+  const focusQueue = tickets.filter(t => t.status === 'Pending' && ((t.isOverdue) || (t.priority === 'High'))).length;
+  
+  document.getElementById('allCount').textContent = `(${total})`;
+  document.getElementById('pendingFilterCount').textContent = `(${pending})`;
+  document.getElementById('resolvedFilterCount').textContent = `(${resolved})`;
+  document.getElementById('closedFilterCount').textContent = `(${closed})`;
+  document.getElementById('highPriorityCount').textContent = `(${highPriority})`;
+  document.getElementById('overdueFilterCount').textContent = `(${overdue})`;
+  document.getElementById('urgentBadge').textContent = overdue > 0 ? overdue : '0';
+  const focusBadge = document.getElementById('focusQueueBadge');
+  if (focusBadge) focusBadge.textContent = String(focusQueue);
+}
+
+/* Animate counter values */
+function animateCounter(elementId, newValue, duration = 500) {
+  const element = document.getElementById(elementId);
+  if (!element) return;
+  
+  const oldValue = parseFloat(element.textContent.replace(/[^\d.-]/g, '')) || 0;
+  const newNum = parseFloat(newValue.replace(/[^\d.-]/g, '')) || 0;
+  
+  if (isNaN(oldValue) || isNaN(newNum) || oldValue === newNum) {
+    element.textContent = newValue;
+    return;
+  }
+  
+  let start = null;
+  const step = (timestamp) => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / duration, 1);
+    const current = oldValue + (newNum - oldValue) * progress;
+    
+    if (elementId.includes('Rate') || elementId.includes('Score')) {
+      element.textContent = current.toFixed(1) + newValue.replace(/[\d.-]/g, '');
+    } else {
+      element.textContent = Math.round(current) + newValue.replace(/[\d.-]/g, '');
+    }
+    
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    } else {
+      element.textContent = newValue;
+    }
+  };
+  
+  requestAnimationFrame(step);
+}
+
+/* Update trend indicators */
+function updateTrendIndicators() {
+  const statsGrid = document.getElementById('agentStatsGrid');
+  if (!statsGrid) return;
+  
+  const trends = statsGrid.querySelectorAll('.trend-indicator');
+  const summary = {
+    total: tickets.length,
+    pending: tickets.filter(t => t.status === 'Pending').length,
+    resolved: tickets.filter(t => t.status === 'Resolved').length,
+    closed: tickets.filter(t => t.status === 'Closed').length,
+    overdue: tickets.filter(t => t.status === 'Pending' && t.isOverdue).length
+  };
+  const completionRate = summary.total ? Math.round(((summary.resolved + summary.closed) / summary.total) * 100) : 0;
+  const labels = [
+    `<i class="fas fa-check-circle"></i> ${completionRate}% completed`,
+    `<i class="fas fa-bolt"></i> ${summary.pending} active`,
+    `<i class="fas fa-exclamation-circle"></i> ${summary.overdue} overdue`,
+    `<i class="fas fa-chart-line"></i> ${summary.total} total`
+  ];
+
+  trends.forEach((trend, index) => {
+    trend.innerHTML = labels[index] || labels[0];
+    trend.className = `trend-indicator ${index === 2 && summary.overdue ? 'trend-down' : 'trend-up'}`;
+    trend.style.color = index === 2 && summary.overdue ? 'var(--danger)' : '';
+  });
+}
+
+/* Enhanced Agent Overview Update */
+function updateAgentOverview(){
+  const pending = tickets.filter(t=>t.status==='Pending').length;
+  const overdue = tickets.filter(t=>t.status==='Pending' && t.isOverdue).length;
+  const resolved = tickets.filter(t=>t.status==='Resolved').length;
+  const closed = tickets.filter(t=>t.status==='Closed').length;
+  const total = tickets.length;
+  const pendingDays = tickets.filter(t=>t.status==='Pending').reduce((sum, t) => sum + (Number(t.daysPending) || 0), 0);
+  const avgPending = pending ? (pendingDays / pending).toFixed(1) : '0.0';
+  const completionRate = total ? Math.round(((resolved + closed) / total) * 100) : 0;
+  const healthScore = total ? Math.max(0, Math.min(10, (((resolved + closed) / total) * 10) - (overdue * 0.35))).toFixed(1) : '0.0';
+  
+  animateCounter('activeTickets', String(pending));
+  animateCounter('avgResolutionTime', `${avgPending}d`);
+  animateCounter('satisfactionRate', `${completionRate}%`);
+  animateCounter('efficiencyScore', `${healthScore}/10`);
+  
+  updateTrendIndicators();
+}
+
+/* ========== DASHBOARD FILTER FUNCTION ========== */
+function filterByDashboard(status) {
+  activeDashboardFilter = status;
+  
+  // Update dashboard cards active state
+  updateDashboardCards();
+  
+  // Update filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  
+  if (status === 'ALL') {
+    document.getElementById('filterAll').classList.add('active');
+    document.getElementById('filterStatusAdvanced').value = 'ALL';
+  } else {
+    document.getElementById(`filter${status}`).classList.add('active');
+    document.getElementById('filterStatusAdvanced').value = status;
+  }
+  
+  // Apply the filter
+  currentFilters.status = status;
+  currentFilters.priority = 'ALL';
+  currentFilters.queueMode = 'ALL';
+  syncLeaderControls();
+  filterAndRenderTickets();
+  
+  // Show toast notification
+  let message = '';
+  let type = 'info';
+  
+  switch(status) {
+    case 'ALL':
+      message = `Showing all ${tickets.length} tickets`;
+      break;
+    case 'Pending':
+      const pendingCount = tickets.filter(t => t.status === 'Pending').length;
+      const overdueCount = tickets.filter(t => t.status === 'Pending' && t.isOverdue).length;
+      message = `Showing ${pendingCount} pending tickets`;
+      if (overdueCount > 0) {
+        message += ` (${overdueCount} overdue)`;
+        type = 'warning';
+      }
+      break;
+    case 'Resolved':
+      const resolvedCount = tickets.filter(t => t.status === 'Resolved').length;
+      message = `Showing ${resolvedCount} resolved tickets`;
+      type = 'success';
+      break;
+    case 'Closed':
+      const closedCount = tickets.filter(t => t.status === 'Closed').length;
+      message = `Showing ${closedCount} closed tickets`;
+      break;
+  }
+  
+  showToast(message, type);
+}
+
+/* Enhanced Render Tickets Table */
+function renderTicketsTable(filtered = tickets){
+  const tbody = document.getElementById('ticketsTableBody');
+  const noMsg = document.getElementById('noTicketsMessage');
+  const table = document.getElementById('ticketsTable');
+  tbody.innerHTML = '';
+
+  if(!filtered || filtered.length===0){
+    if(noMsg) noMsg.classList.remove('hidden');
+    if(table) table.style.display='none';
+    return;
+  }
+  if(noMsg) noMsg.classList.add('hidden'); 
+  if(table) table.style.display='table';
+
+  // Apply sorting
+  const sortedTickets = applySortingToTickets(filtered);
+
+  sortedTickets.forEach(ticket=>{
+    const tr = document.createElement('tr');
+    tr.dataset.rowIndex = ticket.rowIndex;
+    
+    // Add status class
+    let cls = 'status-' + ticket.status;
+    if(ticket.status==='Pending' && ticket.isOverdue) cls += ' overdue-ticket';
+    tr.className = cls;
+
+    // Agent display clickable
+    let agentName = ticket.opsFull || '';
+    if(agentName && agentName.length>6) agentName = agentName.substring(6).trim();
+    const safeAgentName = escapeForAttr(agentName || '');
+    const safeOpsId = escapeForAttr(ticket.opsId || '');
+    const agentHtml = `<div style="font-weight:700"><a href="javascript:void(0)" onclick="openAgentDetail('${safeOpsId}','${safeAgentName}')" style="color:var(--accent);text-decoration:none">${escapeHtml(agentName || ticket.opsId || '-')}</a></div><div style="font-size:12px;color:var(--muted)">${escapeHtml(ticket.opsId||'')}</div>`;
+
+    // Jira link
+    const jiraUrl = safeUrl(ticket.jiraUrl);
+    const jiraHtml = jiraUrl ? `<a class="jira-link" href="${escapeAttr(jiraUrl)}" target="_blank" rel="noopener">${escapeHtml(ticket.jira||'')}</a>` : escapeHtml(ticket.jira||'-');
+
+    // Priority badge
+    const priority = ticket.priority || 'Medium';
+    let priorityHtml = '';
+    if(priority === 'High') {
+      priorityHtml = '<span class="priority-high"><i class="fas fa-arrow-up"></i> High</span>';
+    } else if(priority === 'Low') {
+      priorityHtml = '<span class="priority-low"><i class="fas fa-arrow-down"></i> Low</span>';
+    } else {
+      priorityHtml = '<span class="priority-medium"><i class="fas fa-minus"></i> Medium</span>';
+    }
+
+    // Status badge
+    let statusBadge = '';
+    if(ticket.status === 'Pending') {
+      statusBadge = `<span class="status-badge status-Pending">${ticket.isOverdue ? 'OVERDUE' : 'PENDING'}</span>`;
+    } else if(ticket.status === 'Resolved') {
+      statusBadge = '<span class="status-badge status-Resolved">RESOLVED</span>';
+    } else if(ticket.status === 'Closed') {
+      statusBadge = '<span class="status-badge status-Closed">CLOSED</span>';
+    }
+
+    // Jira comment textarea
+    const jiraCommentVal = ticket.jiraComment ? ticket.jiraComment : '';
+    const leaderCommentVal = ticket.leaderComment ? ticket.leaderComment : '';
+
+    // Status select
+    const statusSelect = `
+      <select onchange="onStatusSelectChange(this, ${ticket.rowIndex})" data-original="${ticket.status}" style="width: 100%; padding: 5px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 5px; color: var(--text);">
+        <option ${ticket.status==='Pending'?'selected':''}>Pending</option>
+        <option ${ticket.status==='Resolved'?'selected':''}>Resolved</option>
+        <option ${ticket.status==='Closed'?'selected':''}>Closed</option>
+      </select>
+    `;
+
+    const overdueBadge = (ticket.status==='Pending' && ticket.isOverdue) ? `<div class="overdue-badge">${ticket.daysPending||3}+d</div>` : '';
+
+    tr.innerHTML = `
+      <td style="position:relative">${overdueBadge}${escapeHtml(ticket.date||'')}</td>
+      <td>${jiraHtml}</td>
+      <td>${agentHtml}</td>
+      <td>${escapeHtml(ticket.customerName||'-')}<div style="font-size:12px;color:var(--muted);margin-top:6px">${escapeHtml(ticket.customerNumber||'')}</div></td>
+      <td>${priorityHtml}</td>
+      <td>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${statusBadge}
+          ${statusSelect}
+        </div>
+      </td>
+      <td><textarea data-original="${escapeAttr(jiraCommentVal)}" style="min-height:64px;width:100%;background:transparent;border:1px solid var(--border);border-radius:5px;padding:8px;color:var(--text);resize:vertical;">${escapeHtml(jiraCommentVal)}</textarea></td>
+      <td><textarea data-original="${escapeAttr(leaderCommentVal)}" style="min-height:64px;width:100%;background:transparent;border:1px solid var(--border);border-radius:5px;padding:8px;color:var(--text);resize:vertical;">${escapeHtml(leaderCommentVal)}</textarea></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderTicketsBoard(filtered = tickets) {
+  const board = document.getElementById('ticketsBoard');
+  const noMsg = document.getElementById('noTicketsMessage');
+  const table = document.getElementById('ticketsTable');
+  if (!board) return;
+
+  if (!filtered || filtered.length === 0) {
+    board.innerHTML = '';
+    board.classList.add('hidden');
+    if (noMsg) noMsg.classList.remove('hidden');
+    if (table) table.style.display = 'none';
+    return;
+  }
+
+  if (noMsg) noMsg.classList.add('hidden');
+  board.classList.remove('hidden');
+
+  const sortedTickets = applySortingToTickets(filtered);
+  const columns = [
+    { key: 'Pending', label: 'Pending Queue' },
+    { key: 'Resolved', label: 'Resolved Queue' },
+    { key: 'Closed', label: 'Closed Queue' }
+  ];
+
+  board.innerHTML = columns.map(column => {
+    const columnTickets = sortedTickets.filter(ticket => ticket.status === column.key);
+    return `
+      <div class="board-column">
+        <div class="board-column-header">
+          <span>${column.label}</span>
+          <span class="board-count">${columnTickets.length}</span>
+        </div>
+        <div class="board-stack">
+          ${columnTickets.map(ticket => {
+            const jiraUrl = safeUrl(ticket.jiraUrl);
+            const agentName = escapeHtml((ticket.opsFull && ticket.opsFull.length > 6) ? ticket.opsFull.substring(6).trim() : (ticket.opsFull || ticket.opsId || '-'));
+            const priority = escapeHtml(ticket.priority || 'Low');
+            const customer = escapeHtml(ticket.customerName || '-');
+            const jiraComment = escapeHtml(ticket.jiraComment || 'No Jira comment');
+            return `
+              <article class="ticket-card">
+                <div class="ticket-card-top">
+                  <div>
+                    ${jiraUrl
+                      ? `<a class="ticket-card-jira" href="${escapeAttr(jiraUrl)}" target="_blank" rel="noopener">${escapeHtml(ticket.jira || '-')}</a>`
+                      : `<div class="ticket-card-jira">${escapeHtml(ticket.jira || '-')}</div>`
+                    }
+                    <div class="ticket-card-agent">${agentName}</div>
+                  </div>
+                  <span class="board-count">${ticket.daysPending || 0}d</span>
+                </div>
+                <div class="ticket-card-grid">
+                  <div>
+                    <div class="ticket-card-label">Customer</div>
+                    <div class="ticket-card-value">${customer}</div>
+                  </div>
+                  <div>
+                    <div class="ticket-card-label">Priority</div>
+                    <div class="ticket-card-value">${priority}</div>
+                  </div>
+                  <div>
+                    <div class="ticket-card-label">Date</div>
+                    <div class="ticket-card-value">${escapeHtml(ticket.date || '-')}</div>
+                  </div>
+                  <div>
+                    <div class="ticket-card-label">OPS</div>
+                    <div class="ticket-card-value">${escapeHtml(ticket.opsId || '-')}</div>
+                  </div>
+                </div>
+                <div class="ticket-card-note">${jiraComment}</div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* Apply sorting to tickets */
+function applySortingToTickets(ticketList) {
+  const sorted = [...ticketList];
+  
+  switch(currentSort) {
+    case 'date_desc':
+      return sorted.sort((a, b) => (b.dateMs || 0) - (a.dateMs || 0));
+    case 'date_asc':
+      return sorted.sort((a, b) => (a.dateMs || 0) - (b.dateMs || 0));
+    case 'priority_desc':
+      return sorted.sort((a, b) => (b.priorityRank || 0) - (a.priorityRank || 0));
+    case 'priority_asc':
+      return sorted.sort((a, b) => (a.priorityRank || 0) - (b.priorityRank || 0));
+    case 'agent_asc':
+      return sorted.sort((a, b) => (a.opsFull || '').localeCompare(b.opsFull || ''));
+    case 'agent_desc':
+      return sorted.sort((a, b) => (b.opsFull || '').localeCompare(a.opsFull || ''));
+    case 'status':
+      return sorted.sort((a, b) => (b.statusRank || 0) - (a.statusRank || 0));
+    default:
+      return sorted;
+  }
+}
+
+/* Advanced Filter Functions */
+function applyAdvancedFilters() {
+  const smartSearchValue = document.getElementById('smartSearch').value.toLowerCase();
+  currentFilters = Object.assign({}, currentFilters, {
+    status: document.getElementById('filterStatusAdvanced').value,
+    timeRange: document.getElementById('filterTimeRange').value,
+    searchTerm: smartSearchValue,
+    priority: 'ALL',
+    queueMode: 'ALL'
+  });
+  const globalSearch = document.getElementById('globalSearch');
+  if (globalSearch && globalSearch.value.toLowerCase() !== smartSearchValue) globalSearch.value = smartSearchValue;
+  
+  activeDashboardFilter = currentFilters.status;
+  updateDashboardCards();
+  syncLeaderControls();
+  scheduleLeaderFiltering();
+}
+
+function applyAdvancedSorting() {
+  currentSort = document.getElementById('sortBy').value;
+  persistLeaderViewState();
+  filterAndRenderTickets();
+}
+
+function getFilteredLeaderTickets() {
+  return tickets.filter(ticket => {
+    if (currentFilters.status !== 'ALL' && ticket.status !== currentFilters.status) {
+      return false;
+    }
+
+    if (currentFilters.timeRange !== 'ALL') {
+      const ticketDate = new Date(ticket.dateMs || ticket.date || 0);
+      const now = new Date();
+
+      switch(currentFilters.timeRange) {
+        case 'TODAY':
+          if (ticketDate.toDateString() !== now.toDateString()) return false;
+          break;
+        case 'WEEK':
+          const weekAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
+          if (ticketDate < weekAgo) return false;
+          break;
+        case 'MONTH':
+          const monthAgo = new Date(now);
+          monthAgo.setMonth(monthAgo.getMonth() - 1);
+          if (ticketDate < monthAgo) return false;
+          break;
+        case 'OVERDUE':
+          if (!ticket.isOverdue) return false;
+          break;
+      }
+    }
+
+    if (currentFilters.priority !== 'ALL' && (ticket.priority || 'Low') !== currentFilters.priority) {
+      return false;
+    }
+
+    if (currentFilters.queueMode === 'FOCUS' && !(ticket.status === 'Pending' && (ticket.needsAttention || ticket.priority === 'High'))) {
+      return false;
+    }
+
+    if (currentFilters.searchTerm) {
+      if (!(ticket.searchText || '').includes(currentFilters.searchTerm)) {
+        return false;
+      }
+    }
+    
+    return true;
+  });
+}
+
+function filterAndRenderTickets() {
+  const filtered = getFilteredLeaderTickets();
+  syncLeaderControls();
+  persistLeaderViewState();
+  renderCurrentView(filtered);
+  updateButtonCounts();
+}
+
+function setViewMode(mode) {
+  currentViewMode = mode === 'card' ? 'team' : mode;
+  syncLeaderControls();
+  persistLeaderViewState();
+  filterAndRenderTickets();
+}
+
+function resetAdvancedFilters() {
+  currentFilters = {
+    status: 'ALL',
+    timeRange: 'ALL',
+    searchTerm: '',
+    priority: 'ALL',
+    queueMode: 'ALL'
+  };
+  currentSort = 'date_desc';
+  currentViewMode = 'table';
+  activeDashboardFilter = 'ALL';
+  syncLeaderControls();
+  updateDashboardCards();
+  persistLeaderViewState();
+  filterAndRenderTickets();
+  showToast('Filters reset to default', 'info');
+}
+
+function getSavedPresets() {
+  try {
+    return JSON.parse(localStorage.getItem('filterPresets') || '[]');
+  } catch (e) {
+    return [];
+  }
+}
+
+function refreshSavedPresetOptions() {
+  const select = document.getElementById('savedPresetSelect');
+  if (!select) return;
+  const presets = getSavedPresets();
+  const currentValue = select.value;
+  select.innerHTML = '<option value="">Saved Presets</option>';
+  presets.forEach(preset => {
+    const option = document.createElement('option');
+    option.value = preset.name;
+    option.textContent = preset.name;
+    select.appendChild(option);
+  });
+  if (presets.some(preset => preset.name === currentValue)) {
+    select.value = currentValue;
+  }
+}
+
+function saveFilterPreset() {
+  const presetName = prompt('Enter a name for this filter preset:');
+  if (presetName) {
+    const preset = {
+      name: presetName,
+      filters: Object.assign({}, currentFilters),
+      sort: currentSort,
+      viewMode: currentViewMode,
+      timestamp: new Date().toISOString()
+    };
+    
+    try {
+      const presets = getSavedPresets().filter(item => item.name !== presetName);
+      presets.push(preset);
+      localStorage.setItem('filterPresets', JSON.stringify(presets));
+      refreshSavedPresetOptions();
+      const presetSelect = document.getElementById('savedPresetSelect');
+      if (presetSelect) presetSelect.value = presetName;
+      showToast(`Preset "${presetName}" saved`, 'success');
+    } catch (e) {
+      showToast('Failed to save preset', 'error');
+    }
+  }
+}
+
+function applySavedPreset(presetName) {
+  if (!presetName) return;
+  const preset = getSavedPresets().find(item => item.name === presetName);
+  if (!preset) {
+    showToast('Preset not found', 'warning');
+    return;
+  }
+
+  currentFilters = Object.assign({
+    status: 'ALL',
+    timeRange: 'ALL',
+    searchTerm: '',
+    priority: 'ALL',
+    queueMode: 'ALL'
+  }, preset.filters || {});
+  currentSort = preset.sort || 'date_desc';
+  currentViewMode = ['table', 'grid', 'team'].includes(preset.viewMode) ? preset.viewMode : 'table';
+  activeDashboardFilter = currentFilters.status || 'ALL';
+  syncLeaderControls();
+  updateDashboardCards();
+  persistLeaderViewState();
+  filterAndRenderTickets();
+  showToast(`Loaded preset "${presetName}"`, 'success');
+}
+
+/* Button Action Functions */
+function createNewTicket() {
+  if (!NEW_TICKET_FORM_URL) {
+    showToast('Set NEW_TICKET_FORM_URL in Script Properties to enable ticket creation.', 'warning');
+    return;
+  }
+  window.open(NEW_TICKET_FORM_URL, '_blank', 'noopener');
+  showToast('Opened the new ticket form', 'info');
+}
+
+function generateReport() {
+  const visibleRows = applySortingToTickets(getFilteredLeaderTickets());
+  const header = ['Date','Jira','Customer','Customer Number','Agent','OPS','Status','Days Pending','Priority','Jira Comment','Leader Comment','Last Updated'];
+  const rows = visibleRows.map(t => [
+    t.date, t.jira, t.customerName, t.customerNumber, t.opsFull, t.opsId, t.status,
+    t.daysPending || 0, t.priority || '', t.jiraComment || '', t.leaderComment || '', t.lastUpdated || ''
+  ]);
+  const csv = [header, ...rows].map(row => row.map(csvCell).join(',')).join('\n');
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  downloadTextFile(`jira-ticket-report-${stamp}.csv`, csv, 'text/csv;charset=utf-8');
+  showToast(`Exported ${visibleRows.length} ticket(s)`, 'success');
+}
+
+function viewSchedule() {
+  currentFilters = Object.assign({}, currentFilters, {
+    status: 'ALL',
+    timeRange: 'OVERDUE',
+    priority: 'ALL',
+    queueMode: 'ALL'
+  });
+  activeDashboardFilter = 'ALL';
+  syncLeaderControls();
+  updateDashboardCards();
+  filterAndRenderTickets();
+  openOverdueModal();
+  showToast('Showing the overdue follow-up schedule', 'warning');
+}
+
+function viewAssignedTickets() {
+  currentFilters = Object.assign({}, currentFilters, {
+    status: 'Pending',
+    timeRange: 'ALL',
+    searchTerm: '',
+    priority: 'ALL',
+    queueMode: 'FOCUS'
+  });
+  currentSort = 'priority_desc';
+  activeDashboardFilter = 'Pending';
+  syncLeaderControls();
+  updateDashboardCards();
+  filterAndRenderTickets();
+  showToast('Showing the focus queue for urgent work', 'warning');
+}
+
+function filterByStatus(status) {
+  filterByDashboard(status);
+}
+
+function filterByPriority(priority) {
+  currentFilters.priority = priority;
+  currentFilters.queueMode = 'ALL';
+  currentSort = 'priority_desc';
+  syncLeaderControls();
+  filterAndRenderTickets();
+  const filteredCount = getFilteredLeaderTickets().length;
+  showToast(`Showing ${filteredCount} ${priority.toLowerCase()} priority ticket(s)`, priority === 'High' ? 'warning' : 'info');
+}
+
+function filterByDays(type) {
+  if (type === 'Overdue') {
+    currentFilters.timeRange = 'OVERDUE';
+    currentFilters.priority = 'ALL';
+    currentFilters.queueMode = 'ALL';
+  }
+  syncLeaderControls();
+  updateDashboardCards();
+  filterAndRenderTickets();
+}
+
+/* Helpers for safe embedding */
+function escapeAttr(s){ if(s==null) return ''; return s.toString().replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+function escapeForAttr(s){ if(!s) return ''; return s.toString().replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+function escapeHtml(s){ if(!s) return ''; return s.toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* When changing status via select, require jira comment for Resolved/Closed */
+function onStatusSelectChange(select, rowIndex){
+  const newStatus = select.value;
+  const row = select.closest('tr');
+  const jiraTextarea = row.querySelector('textarea');
+  if((newStatus==='Resolved' || newStatus==='Closed') && (!jiraTextarea || !jiraTextarea.value.trim())){
+    showToast('Jira comment is required when marking Resolved or Closed', 'warning');
+    // revert to original
+    const orig = select.getAttribute('data-original') || 'Pending';
+    select.value = orig;
+    return;
+  }
+  // update row class
+  row.className = 'status-' + newStatus;
+  if(newStatus==='Pending' && parseInt(row.dataset.daysPending||0)>=3) row.classList.add('overdue-ticket');
+}
+
+/* Save changes: collect rows with changes and call server */
+function saveChanges(){
+  const rows = document.querySelectorAll('#ticketsTableBody tr');
+  const changes = [];
+  rows.forEach(row=>{
+    const rowIndex = parseInt(row.dataset.rowIndex);
+    const select = row.querySelector('select');
+    const jiraTextarea = row.querySelectorAll('textarea')[0];
+    const leaderTextarea = row.querySelectorAll('textarea')[1];
+    if(!select || !jiraTextarea) return;
+    const status = select.value;
+    const jiraComment = jiraTextarea.value.trim();
+    const leaderComment = leaderTextarea ? leaderTextarea.value.trim() : '';
+    const origStatus = select.getAttribute('data-original') || '';
+    const origJira = jiraTextarea.getAttribute('data-original') || '';
+    const origLeader = leaderTextarea ? (leaderTextarea.getAttribute('data-original')||'') : '';
+    if(status !== origStatus || jiraComment !== origJira || leaderComment !== origLeader){
+      changes.push({ rowIndex: rowIndex, status: status, jiraComment: jiraComment, leaderComment: leaderComment });
+    }
+  });
+
+  if(changes.length===0){ showToast('No changes to save','info'); return; }
+  showLoader('Saving Changes', 'Updating tickets in database...');
+  
+  google.script.run
+    .withSuccessHandler(function(res){
+      if(res && res.success){
+        showToast(`Saved ${res.updatedRows} ticket(s) successfully`, 'success');
+        loadTickets();
+      } else {
+        showToast('Save failed: '+(res && res.message?res.message:'Unknown'), 'error');
+        hideLoader();
+      }
+    })
+    .withFailureHandler(function(err){ 
+      console.error('saveAllChanges error', err); 
+      showToast('Save failed','error'); 
+      hideLoader(); 
+    })
+    .saveAllChanges(Object.assign(getAuthPayload(), { changes: changes }));
+}
+
+/* Search and filter */
+function filterTickets(){
+  const term = document.getElementById('globalSearch').value.toLowerCase().trim();
+  currentFilters.searchTerm = term;
+  const smartSearch = document.getElementById('smartSearch');
+  if (smartSearch && smartSearch.value.toLowerCase() !== term) smartSearch.value = term;
+  scheduleLeaderFiltering();
+}
+
+/* Enhanced Refresh Function */
+function refreshTickets(){
+  if(isRefreshing) return;
+  isRefreshing = true;
+  
+  showLoader('Refreshing Data', 'Updating tickets from Jira...');
+  
+  const btn = document.getElementById('refreshBtn');
+  const emptyBtn = document.getElementById('refreshEmptyBtn');
+  
+  if(btn){ 
+    btn.disabled=true; 
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...'; 
+  }
+  if(emptyBtn) emptyBtn.disabled=true;
+  
+  google.script.run
+    .withSuccessHandler(function(res){
+      tickets = hydrateLeaderTickets(res.tickets || []);
+      currentRole = res.role || currentRole;
+      agentsData = res.agents || agentsData || [];
+      overdueTickets = res.overdue || [];
+      rebuildContactsLookup();
+      syncLeaderControls();
+      updateUserProfile();
+      updateCounters();
+      updateDashboardCards();
+      updateButtonCounts();
+      updateAgentOverview();
+      filterAndRenderTickets();
+      
+      setTimeout(() => {
+        showLoaderSuccess('Data Refreshed!');
+        setTimeout(() => {
+          isRefreshing=false; 
+          if(btn){
+            btn.disabled=false;
+            btn.innerHTML='<i class="fas fa-sync-alt"></i> Refresh All';
+          } 
+          if(emptyBtn) emptyBtn.disabled=false;
+        }, 1500);
+      }, 500);
+    })
+    .withFailureHandler(function(err){
+      console.error('refresh error', err);
+      showLoaderError('Refresh Failed', refreshTickets);
+      
+      setTimeout(() => {
+        isRefreshing=false; 
+        if(btn){
+          btn.disabled=false;
+          btn.innerHTML='<i class="fas fa-sync-alt"></i> Refresh All';
+        } 
+        if(emptyBtn) emptyBtn.disabled=false;
+      }, 1000);
+    })
+    .reloadTickets(getAuthPayload());
+}
+
+/* Button Interaction Effects */
+document.addEventListener('DOMContentLoaded', function() {
+  // Add hover effects to enhanced buttons
+  document.querySelectorAll('.btn-enhanced, .filter-btn, .table-action-btn, .counter-card').forEach(btn => {
+    btn.addEventListener('mousedown', function() {
+      this.style.transform = 'translateY(1px)';
+    });
+    
+    btn.addEventListener('mouseup', function() {
+      if(this.classList.contains('counter-card')) {
+        this.style.transform = 'translateY(-8px) scale(1.02)';
+      } else {
+        this.style.transform = 'translateY(-4px)';
+      }
+    });
+    
+    btn.addEventListener('mouseleave', function() {
+      if(!this.classList.contains('active')) {
+        this.style.transform = 'translateY(0)';
+      }
+    });
+  });
+  
+  // Filter button active state
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+});
+
+/* Agents modal functions */
+function openAgentsModal(){ document.getElementById('agentsModal').classList.remove('hidden'); loadAgentsData(); }
+function closeAgentsModal(){ document.getElementById('agentsModal').classList.add('hidden'); }
+function refreshAgents(){ loadAgentsData(); }
+
+function loadAgentsData(){
+  showLoader('Loading Agents', 'Fetching agent statistics...');
+  agentsData = buildVisibleAgentsFromTickets(tickets);
+  renderAgentsTable();
+  hideLoader();
+}
+
+function renderAgentsTable(){
+  const tbody = document.getElementById('agentsTableBody'); tbody.innerHTML = '';
+  if(!agentsData || agentsData.length===0){ 
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted)">No agent data</td></tr>`; 
+    return; 
+  }
+  
+  agentsData.forEach(agent=>{
+    let name = agent.opsFull || agent.opsId; 
+    if(name && name.length>6) name = name.substring(6).trim();
+    const safeName = escapeForAttr(name || '');
+    const safeOpsId = escapeForAttr(agent.opsId || '');
+    const tr = document.createElement('tr');
+    tr.className='agent-row';
+    tr.innerHTML = `
+      <td style="padding:10px"><a href="javascript:void(0)" onclick="openAgentDetail('${safeOpsId}','${safeName}')" style="color:var(--accent);font-weight:700;text-decoration:none">${escapeHtml(name || agent.opsId || '-')}</a></td>
+      <td style="padding:10px">${escapeHtml(agent.email || '-')}</td>
+      <td style="padding:10px;text-align:center">${agent.total||0}</td>
+      <td style="padding:10px;text-align:center">${agent.pending||0}</td>
+      <td style="padding:10px;text-align:center">${agent.overdue>0? `<span style="color:var(--danger);font-weight:800">${agent.overdue}</span>`: agent.overdue||0}</td>
+      <td style="padding:10px;text-align:center">${agent.resolved||0}</td>
+      <td style="padding:10px;text-align:center">${agent.closed||0}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* Agent Detail modal: open and render */
+function openAgentDetail(opsId, agentNameEncoded){
+  // agentNameEncoded might be escaped; decode simple
+  let agentName = agentNameEncoded || opsId;
+  try { agentName = decodeURIComponent(agentNameEncoded); } catch(e) { /* ignore */ }
+  currentAgentId = opsId;
+  showLoader('Loading Agent Details', 'Fetching agent tickets...');
+  
+  google.script.run
+    .withSuccessHandler(function(res){
+      const agentTickets = (res && res.tickets) ? res.tickets : [];
+      currentAgentTickets = agentTickets;
+      renderAgentDetailModal(agentName, opsId, agentTickets);
+      hideLoader();
+      document.getElementById('agentDetailModal').classList.remove('hidden');
+    })
+    .withFailureHandler(function(err){ 
+      console.error('getTicketsByOPS error', err); 
+      showToast('Failed to load agent tickets', 'error'); 
+      hideLoader(); 
+    })
+    .getAgentDetails(getAuthPayload(), opsId);
+}
+
+function closeAgentDetailModal(){
+  document.getElementById('agentDetailModal').classList.add('hidden');
+  document.getElementById('agentTicketsBody').innerHTML = '';
+  document.getElementById('agentStatsContainer').innerHTML = '';
+  document.getElementById('agentComparison').innerHTML = '';
+}
+
+/* Render agent detail: tickets + stats + comparison */
+function renderAgentDetailModal(agentName, opsId, agentTickets){
+  document.getElementById('agentDetailTitle').innerHTML = `<i class="fas fa-user"></i> ${escapeHtml(agentName || opsId || '-')}`;
+  document.getElementById('agentDetailHeader').textContent = `${agentName || opsId} | OPS: ${opsId}`;
+  document.getElementById('agentDetailSub').textContent = `Showing ${agentTickets.length} ticket(s) | last refreshed: ${new Date().toLocaleString()}`;
+
+  // Stats
+  const total = agentTickets.length;
+  const pending = agentTickets.filter(t=>t.status==='Pending').length;
+  const resolved = agentTickets.filter(t=>t.status==='Resolved').length;
+  const closed = agentTickets.filter(t=>t.status==='Closed').length;
+  const overdue = agentTickets.filter(t => t.status === 'Pending' && t.isOverdue).length;
+  const statsHtml = `
+    <div class="agent-stat"><div style="font-size:12px;color:var(--muted)">Total</div><div class="num">${total}</div></div>
+    <div class="agent-stat"><div style="font-size:12px;color:var(--muted)">Pending</div><div class="num" style="color:var(--warning)">${pending}</div></div>
+    <div class="agent-stat"><div style="font-size:12px;color:var(--muted)">Overdue</div><div class="num" style="color:var(--danger)">${overdue}</div></div>
+    <div class="agent-stat"><div style="font-size:12px;color:var(--muted)">Resolved</div><div class="num" style="color:var(--success)">${resolved}</div></div>
+    <div class="agent-stat"><div style="font-size:12px;color:var(--muted)">Closed</div><div class="num">${closed}</div></div>
+  `;
+  document.getElementById('agentStatsContainer').innerHTML = statsHtml;
+
+  // Tickets table (sorted by date desc)
+  const tbody = document.getElementById('agentTicketsBody'); tbody.innerHTML = '';
+  const sorted = agentTickets.slice().sort((a,b)=> new Date(b.date) - new Date(a.date));
+  sorted.forEach(t=>{
+    const jiraUrl = safeUrl(t.jiraUrl);
+    const jira = jiraUrl ? `<a class="jira-link" href="${escapeAttr(jiraUrl)}" target="_blank" rel="noopener">${escapeHtml(t.jira||'')}</a>` : escapeHtml(t.jira||'-');
+    const jiraComment = t.jiraComment ? escapeHtml(t.jiraComment).replace(/\n/g,'<br>') : '-';
+    const leaderComment = t.leaderComment ? escapeHtml(t.leaderComment).replace(/\n/g,'<br>') : '-';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="padding:8px">${escapeHtml(t.date||'-')}</td>
+      <td style="padding:8px">${jira}</td>
+      <td style="padding:8px">${escapeHtml(t.customerName||'-')}<div style="font-size:12px;color:var(--muted)">${escapeHtml(t.customerNumber||'')}</div></td>
+      <td style="padding:8px;font-weight:700">${escapeHtml(t.status||'Pending')}</td>
+      <td style="padding:8px">${jiraComment}</td>
+      <td style="padding:8px">${leaderComment}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Comparison with team (simple aggregates)
+  const totalTeam = tickets.length || 1;
+  const teamPending = tickets.filter(tt=>tt.status==='Pending').length;
+  const teamResolved = tickets.filter(tt=>tt.status==='Resolved').length;
+  const teamClosed = tickets.filter(tt=>tt.status==='Closed').length;
+  const compHtml = `
+    <div style="background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;min-width:220px">
+      <div style="font-size:13px;color:var(--muted)">Team Totals</div>
+      <div style="font-weight:800;font-size:18px">${totalTeam} tickets</div>
+      <div style="margin-top:6px;font-size:13px;color:var(--muted)">Pending: <strong style="color:var(--warning)">${teamPending}</strong></div>
+      <div style="font-size:13px;color:var(--muted)">Resolved: <strong style="color:var(--success)">${teamResolved}</strong></div>
+      <div style="font-size:13px;color:var(--muted)">Closed: <strong>${teamClosed}</strong></div>
+    </div>
+    <div style="background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;min-width:220px">
+      <div style="font-size:13px;color:var(--muted)">Agent Share</div>
+      <div style="font-weight:800;font-size:18px">${total} tickets</div>
+      <div style="margin-top:6px;font-size:13px;color:var(--muted)">Pending: <strong style="color:var(--warning)">${pending}</strong></div>
+      <div style="font-size:13px;color:var(--muted)">Resolved: <strong style="color:var(--success)">${resolved}</strong></div>
+      <div style="font-size:13px;color:var(--muted)">Closed: <strong>${closed}</strong></div>
+    </div>
+  `;
+  document.getElementById('agentComparison').innerHTML = compHtml;
+
+  document.getElementById('agentDetailStatusFilter').value = 'ALL';
+  document.getElementById('agentDetailSort').value = 'date_desc';
+}
+
+/* Apply filters within agent detail modal */
+function applyAgentDetailFilters(){
+  const status = document.getElementById('agentDetailStatusFilter').value;
+  const sort = document.getElementById('agentDetailSort').value;
+  let list = currentAgentTickets.slice();
+  if(status && status!=='ALL') list = list.filter(t => t.status === status);
+  if(sort==='date_desc') list.sort((a,b)=> new Date(b.date) - new Date(a.date));
+  else list.sort((a,b)=> new Date(a.date) - new Date(b.date));
+  const tbody = document.getElementById('agentTicketsBody'); tbody.innerHTML = '';
+  list.forEach(t=>{
+    const jiraUrl = safeUrl(t.jiraUrl);
+    const jira = jiraUrl ? `<a class="jira-link" href="${escapeAttr(jiraUrl)}" target="_blank" rel="noopener">${escapeHtml(t.jira||'')}</a>` : escapeHtml(t.jira||'-');
+    const jiraComment = t.jiraComment ? escapeHtml(t.jiraComment).replace(/\n/g,'<br>') : '-';
+    const leaderComment = t.leaderComment ? escapeHtml(t.leaderComment).replace(/\n/g,'<br>') : '-';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="padding:8px">${escapeHtml(t.date||'-')}</td>
+      <td style="padding:8px">${jira}</td>
+      <td style="padding:8px">${escapeHtml(t.customerName||'-')}<div style="font-size:12px;color:var(--muted)">${escapeHtml(t.customerNumber||'')}</div></td>
+      <td style="padding:8px;font-weight:700">${escapeHtml(t.status||'Pending')}</td>
+      <td style="padding:8px">${jiraComment}</td>
+      <td style="padding:8px">${leaderComment}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* Overdue modal: build aggregated agent stats, allow sorting via dropdown and searching; clicking agent opens agent detail */
+function openOverdueModal(){ 
+  document.getElementById('overdueModal').classList.remove('hidden'); 
+  loadOverdueTickets(); 
+}
+
+function closeOverdueModal(){ 
+  document.getElementById('overdueModal').classList.add('hidden'); 
+  overdueAgentsStats = []; 
+  document.getElementById('overdueAgentsList').innerHTML = ''; 
+}
+
+function loadOverdueTickets(){
+  showLoader('Loading Overdue Tickets', 'Checking for overdue tickets...');
+  
+  google.script.run
+    .withSuccessHandler(function(list){
+      overdueTickets = list || [];
+      aggregateOverdueByAgent();
+      hideLoader();
+    })
+    .withFailureHandler(function(err){ 
+      console.error(err); 
+      showToast('Failed to load overdue', 'error'); 
+      hideLoader(); 
+    })
+    .getOverdueTickets(getAuthPayload());
+}
+
+/* Aggregate overdue tickets into agent-level stats */
+function aggregateOverdueByAgent(){
+  const map = {};
+  // also compute full agent totals from tickets state
+  tickets.forEach(t=>{
+    const id = t.opsId || 'Unknown';
+    const contact = contactsByOps[normalizeOps(id)] || {};
+    if(!map[id]) map[id] = { opsId: id, opsFull: t.opsFull||id, email:contact.email || '', total:0, pending:0, overdue:0, resolved:0, closed:0, tickets: [] };
+    map[id].total++;
+    if(t.status === 'Pending'){ map[id].pending++; if(t.isOverdue) map[id].overdue++; }
+    else if(t.status === 'Resolved') map[id].resolved++;
+    else if(t.status === 'Closed') map[id].closed++;
+  });
+
+  overdueAgentsStats = Object.values(map);
+  const overdueByAgent = {};
+  overdueTickets.forEach(t=>{
+    const id = t.opsId || 'Unknown';
+    if(!overdueByAgent[id]) overdueByAgent[id] = { overdueCount:0, items: [] };
+    overdueByAgent[id].overdueCount++;
+    overdueByAgent[id].items.push(t);
+  });
+  overdueAgentsStats.forEach(a=>{
+    a.overdue = overdueByAgent[a.opsId] ? overdueByAgent[a.opsId].overdueCount : 0;
+    a.overdueItems = overdueByAgent[a.opsId] ? overdueByAgent[a.opsId].items : [];
+  });
+  document.getElementById('overdueSummary').textContent = `${overdueTickets.length} overdue ticket(s) across ${overdueAgentsStats.length} agent(s)`;
+  renderOverdueAgentsList();
+}
+
+/* Render overdue agents list with sorting and search */
+function renderOverdueAgentsList(){
+  const container = document.getElementById('overdueAgentsList');
+  container.innerHTML = '';
+  if(!overdueAgentsStats || overdueAgentsStats.length===0){ 
+    container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:12px">No overdue agents</div>`; 
+    return; 
+  }
+  
+  const sortBy = document.getElementById('overdueAgentsSort').value;
+  const searchTerm = (document.getElementById('overdueAgentSearch')?.value || '').toLowerCase().trim();
+  let list = overdueAgentsStats.slice();
+  
+  // filter by search term
+  if(searchTerm){
+    list = list.filter(a => 
+      (a.opsFull && a.opsFull.toLowerCase().includes(searchTerm)) || 
+      (a.opsId && a.opsId.toString().includes(searchTerm)) || 
+      (a.email && a.email.toLowerCase().includes(searchTerm))
+    );
+  }
+  
+  // sort
+  switch(sortBy){
+    case 'by_overdue_desc': list.sort((a,b)=> (b.overdue||0) - (a.overdue||0)); break;
+    case 'by_pending_desc': list.sort((a,b)=> (b.pending||0) - (a.pending||0)); break;
+    case 'by_total_desc': list.sort((a,b)=> (b.total||0) - (a.total||0)); break;
+    case 'by_resolved_desc': list.sort((a,b)=> (b.resolved||0) - (a.resolved||0)); break;
+    case 'by_closed_desc': list.sort((a,b)=> (b.closed||0) - (a.closed||0)); break;
+    default: break;
+  }
+  
+  list.forEach(agent=>{
+    const name = (agent.opsFull && agent.opsFull.length>6) ? agent.opsFull.substring(6).trim() : (agent.opsFull||agent.opsId);
+    const safeName = escapeForAttr(name || '');
+    const safeOpsId = escapeForAttr(agent.opsId || 'Unknown');
+    const canSend = (agent.overdue || 0) > 0;
+    const initials = escapeHtml((name||'AG').split(' ').map(p=>p.charAt(0)).join('').substring(0,2).toUpperCase());
+    const card = document.createElement('div');
+    card.className = 'overdue-agent-card';
+    card.innerHTML = `
+      <div style="display:flex;gap:12px;align-items:center">
+        <input type="checkbox" class="overdue-agent-select" value="${safeOpsId}" ${canSend ? '' : 'disabled'} title="Select agent overdue tickets">
+        <div style="width:46px;height:46px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#0066ff);display:flex;align-items:center;justify-content:center;font-weight:700;color:#00101a">${initials}</div>
+        <div>
+          <div style="font-weight:800;color:var(--text)"><a href="javascript:void(0)" onclick="openAgentDetail('${safeOpsId}','${safeName}')" style="color:var(--accent);text-decoration:none">${escapeHtml(name||agent.opsId||'-')}</a></div>
+          <div style="font-size:12px;color:var(--muted)">${escapeHtml(agent.email || '-')}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="text-align:center"><div style="font-weight:800;color:var(--text)">${agent.total||0}</div><div style="font-size:12px;color:var(--muted)">total</div></div>
+        <div style="text-align:center"><div style="font-weight:800;color:${agent.pending? 'var(--warning)':'var(--muted)'}">${agent.pending||0}</div><div style="font-size:12px;color:var(--muted)">pending</div></div>
+        <div style="text-align:center"><div style="font-weight:800;color:${agent.overdue? 'var(--danger)':'var(--muted)'}">${agent.overdue||0}</div><div style="font-size:12px;color:var(--muted)">overdue</div></div>
+        <div style="text-align:center"><button class="modal-btn primary" onclick="openAgentDetail('${safeOpsId}','${safeName}')">View</button></div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+/* Send overdue notifications (single/selected/all) - reuse server functions */
+function sendSelectedOverdue(){
+  const selected = Array.from(document.querySelectorAll('.overdue-agent-select:checked')).map(input => input.value);
+  if (!selected.length) {
+    showToast('Select at least one overdue agent first', 'warning');
+    return;
+  }
+
+  const selectedSet = new Set(selected);
+  const rowIndexes = overdueTickets
+    .filter(ticket => selectedSet.has(String(ticket.opsId || 'Unknown')))
+    .map(ticket => ticket.rowIndex);
+
+  if (!rowIndexes.length) {
+    showToast('No overdue tickets found for the selected agents', 'warning');
+    return;
+  }
+
+  const btn = document.getElementById('sendSelectedBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+
+  google.script.run
+    .withSuccessHandler(function(res){
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Selected';
+      if(res && res.success){
+        showToast(`Sent ${res.sentCount} notification(s)`, 'success');
+        if(res.missingCount>0) showToast(`${res.missingCount} missing email address(es)`, 'warning');
+      } else {
+        showToast('Failed to send selected notifications', 'error');
+      }
+    })
+    .withFailureHandler(function(err){
+      console.error(err);
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Selected';
+      showToast('Failed to send selected notifications', 'error');
+    })
+    .sendOverdueNotificationsFor(rowIndexes, getAuthPayload());
+}
+
+function sendAllOverdue(){
+  const btn = document.getElementById('sendAllBtn'); 
+  btn.disabled=true; 
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending All...';
+  
+  google.script.run
+    .withSuccessHandler(function(res){
+      btn.disabled=false; 
+      btn.innerHTML='<i class="fas fa-bell"></i> Send All';
+      if(res.success){ 
+        showToast(`Sent ${res.sentCount}`, 'success'); 
+        if(res.missingCount>0) showToast(`${res.missingCount} missing`, 'warning'); 
+      } else {
+        showToast('Failed', 'error');
+      }
+    })
+    .withFailureHandler(function(err){ 
+      console.error(err); 
+      btn.disabled=false; 
+      btn.innerHTML='<i class="fas fa-bell"></i> Send All'; 
+      showToast('Failed', 'error'); 
+    })
+    .sendOverdueNotificationsForAll(getAuthPayload());
+}
+
+/* Logout: full reload bypassing cache */
+function logout(){
+  try{ 
+    localStorage.removeItem('ops'); 
+    localStorage.removeItem('role'); 
+    localStorage.removeItem('sessionToken'); 
+  }catch(e){}
+  const base = APP_BASE_URL;
+  navigateTop(base + '?_r=' + Date.now());
+}
+
+/* Helpers */
+function normalizeOps(val){ 
+  if(!val) return ''; 
+  return val.toString().replace(/\D/g,'').trim(); 
+}
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape'){
+    if(!document.getElementById('agentsModal').classList.contains('hidden')) closeAgentsModal();
+    if(!document.getElementById('overdueModal').classList.contains('hidden')) closeOverdueModal();
+    if(!document.getElementById('agentDetailModal').classList.contains('hidden')) closeAgentDetailModal();
+  }
+  if(e.ctrlKey && e.key === 's'){
+    e.preventDefault();
+    saveChanges();
+  }
+});
+
+/* Initialize */
+window.addEventListener('load', function(){ 
+  // إخفاء اللودر تلقائياً بعد 30 ثانية كحماية
+  setTimeout(() => {
+    forceHideLoader();
+  }, 30000);
+  
+  getOPSFromURL(); 
+  document.getElementById('globalSearch')?.focus();
+  
+  // Initialize button interactions
+  setTimeout(() => {
+    updateButtonCounts();
+    updateAgentOverview();
+    updateDashboardCards();
+  }, 1000);
+});
+</script>
+</body>
+</html>

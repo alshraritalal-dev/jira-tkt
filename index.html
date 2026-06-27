@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<base target="_top">
+<title>Jira Ticket Portal - Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --bg: #07141b;
+  --card: #0d2029;
+  --accent: #34d399;
+  --accent-2: #38bdf8;
+  --danger: #f87171;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --text: #ecfeff;
+  --muted: #8bb0bb;
+  --border: rgba(148, 184, 199, 0.18);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Manrope', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-image:
+    radial-gradient(circle at top left, rgba(52, 211, 153, 0.14), transparent 28%),
+    radial-gradient(circle at top right, rgba(56, 189, 248, 0.18), transparent 22%),
+    linear-gradient(180deg, rgba(7, 20, 27, 0.98), rgba(7, 20, 27, 1));
+}
+
+.login-container {
+  width: 100%;
+  max-width: 480px;
+}
+
+.login-card {
+  background: linear-gradient(180deg, rgba(13, 32, 41, 0.94), rgba(11, 27, 35, 0.96));
+  border-radius: 28px;
+  padding: 50px 40px;
+  border: 1px solid var(--border);
+  box-shadow: 0 28px 64px rgba(3, 10, 14, 0.34);
+  text-align: center;
+}
+
+.logo {
+  margin-bottom: 25px;
+}
+
+.logo-icon {
+  font-size: 48px;
+  color: var(--accent);
+  margin-bottom: 15px;
+}
+
+.logo h1 {
+  font-family: 'Space Grotesk', 'Manrope', Arial, sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+
+.logo p {
+  color: var(--muted);
+  font-size: 15px;
+  margin-bottom: 35px;
+}
+
+.login-form {
+  margin-top: 25px;
+}
+
+.input-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.login-input {
+  width: 100%;
+  padding: 18px 22px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 16px;
+  transition: all 0.3s;
+}
+
+.login-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.2);
+}
+
+.login-btn {
+  margin-top: 25px;
+  width: 100%;
+  padding: 18px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #07232f;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.portal-link {
+  text-decoration: none;
+}
+
+.login-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0, 229, 255, 0.3);
+}
+
+.login-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.footer {
+  margin-top: 30px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.footer span {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.help-text {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 15px;
+  text-align: center;
+}
+
+.error-message {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  display: none;
+}
+
+.error-message.show {
+  display: block;
+}
+
+.loader {
+  display: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top: 2px solid white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.login-btn.loading .loader {
+  display: inline-block;
+}
+
+.success-panel {
+  display: none;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  background: linear-gradient(180deg, rgba(13, 54, 44, 0.45), rgba(8, 27, 33, 0.92));
+  text-align: left;
+}
+
+.success-panel.show {
+  display: block;
+  animation: fadeUp 0.28s ease;
+}
+
+.success-message {
+  color: var(--success);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.success-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.success-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.secondary-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+
+.secondary-link:hover {
+  color: var(--text);
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+<div class="login-container">
+  <div class="login-card">
+    <div class="logo">
+      <div class="logo-icon">
+        <i class="fas fa-ticket-alt"></i>
+      </div>
+      <h1>Jira Ticket Portal</h1>
+      <p>Enter your OPS ID or Leader Code to access the ticket system</p>
+    </div>
+
+    <div class="error-message" id="errorMessage"></div>
+
+    <div class="login-form">
+      <div class="input-group">
+        <label for="opsId"><i class="fas fa-id-card"></i> OPS ID or Leader Code</label>
+        <input 
+          type="text" 
+          id="opsId" 
+          class="login-input" 
+          placeholder="Enter your OPS ID (e.g., 12345) or Leader Code"
+          autocomplete="off"
+          autofocus
+        >
+      </div>
+
+      <button class="login-btn" id="continueBtn" onclick="login()">
+        <span class="btn-text">Continue to Portal</span>
+        <span class="loader"></span>
+        <i class="fas fa-sign-in-alt"></i>
+      </button>
+
+      <div class="success-panel" id="successPanel">
+        <div class="success-message" id="successMessage"></div>
+        <div class="success-meta" id="successMeta"></div>
+        <div class="success-note">Use the launch button below to open the dashboard on the same secure session.</div>
+        <a class="login-btn portal-link" id="portalLink" href="#" target="_top" rel="noopener">
+          <span id="portalLinkText">Open Portal</span>
+          <i class="fas fa-arrow-up-right-from-square"></i>
+        </a>
+        <button class="secondary-link" type="button" id="changeAccessBtn">
+          <i class="fas fa-rotate-left"></i>
+          <span>Use a different OPS / Leader Code</span>
+        </button>
+      </div>
+
+      <div class="help-text">
+        <p>For agents: Enter your OPS number</p>
+        <p>For team leaders: Use leader access code (do not share codes publicly)</p>
+      </div>
+    </div>
+
+    <div class="footer">
+      Created by <span>Talal Alsharari</span>
+    </div>
+  </div>
+</div>
+
+<form id="portalLaunchForm" method="GET" style="display:none;">
+  <input type="hidden" name="role" id="launchRole">
+  <input type="hidden" name="ops" id="launchOps">
+  <input type="hidden" name="st" id="launchToken">
+</form>
+
+<script>
+const APP_BASE_URL = <?!= JSON.stringify(appBaseUrl) ?>;
+
+function navigateTop(url) {
+  try {
+    window.location.assign(url);
+  } catch (e) {
+    window.location.href = url;
+  }
+}
+
+function showError(message) {
+  const errorEl = document.getElementById('errorMessage');
+  errorEl.textContent = message;
+  errorEl.classList.add('show');
+  setTimeout(() => errorEl.classList.remove('show'), 5000);
+}
+
+function showPortalLink(redirectUrl, role) {
+  const successPanel = document.getElementById('successPanel');
+  const successMessage = document.getElementById('successMessage');
+  const successMeta = document.getElementById('successMeta');
+  const portalLink = document.getElementById('portalLink');
+  const portalLinkText = document.getElementById('portalLinkText');
+  const opsId = document.getElementById('opsId').value.trim();
+
+  portalLink.href = redirectUrl;
+  portalLink.onclick = function(event) {
+    event.preventDefault();
+    navigateTop(redirectUrl);
+  };
+  portalLinkText.textContent = role === 'leader' ? 'Open Leader Portal' : 'Open Agent Portal';
+  successMessage.textContent = 'Access verified. Your session is ready.';
+  successMeta.innerHTML = `
+    <span class="meta-chip"><i class="fas fa-user-shield"></i> ${role === 'leader' ? 'Leader Access' : 'Agent Access'}</span>
+    <span class="meta-chip"><i class="fas fa-hashtag"></i> ${opsId || '-'}</span>
+  `;
+  successPanel.classList.add('show');
+}
+
+function resetAccessPanel() {
+  const successPanel = document.getElementById('successPanel');
+  const btn = document.getElementById('continueBtn');
+  successPanel.classList.remove('show');
+  btn.style.display = '';
+  btn.disabled = false;
+  btn.classList.remove('loading');
+}
+
+function submitPortalForm(role, ops, sessionToken, fallbackUrl) {
+  const form = document.getElementById('portalLaunchForm');
+  form.action = APP_BASE_URL;
+  document.getElementById('launchRole').value = role || 'agent';
+  document.getElementById('launchOps').value = ops || '';
+  document.getElementById('launchToken').value = sessionToken || '';
+
+  setTimeout(function() {
+    showPortalLink(fallbackUrl, role || 'agent');
+  }, 1200);
+
+  form.submit();
+}
+
+function login() {
+  const opsId = document.getElementById('opsId').value.trim();
+  const btn = document.getElementById('continueBtn');
+  const successPanel = document.getElementById('successPanel');
+  if (!opsId) {
+    showError('Please enter your OPS ID or Leader Code');
+    return;
+  }
+
+  // إضافة تأثير التحميل
+  successPanel.classList.remove('show');
+  btn.style.display = '';
+  btn.classList.add('loading');
+  btn.disabled = true;
+  google.script.run
+    .withSuccessHandler(function(response) {
+      if (response.success) {
+        // حفظ البيانات محلياً حتى تحمل الصفحات التانية التذاكر
+        try {
+          localStorage.setItem('ops', response.ops || opsId);
+          localStorage.setItem('role', response.role || 'agent');
+          localStorage.setItem('sessionToken', response.sessionToken || '');
+        } catch (e) {
+          console.warn('localStorage unavailable', e);
+        }
+        // تحويل إلى الصفحة المناسبة مع ops param (احتياط)
+        const redirectParams = new URLSearchParams();
+        // إذا الرابط بالفعل فيه ? فاضف &Ops وإلا ?
+        redirectParams.set('role', response.role || 'agent');
+        redirectParams.set('ops', response.ops || opsId);
+        if (response.sessionToken) redirectParams.set('st', response.sessionToken);
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        btn.style.display = 'none';
+        submitPortalForm(
+          response.role || 'agent',
+          response.ops || opsId,
+          response.sessionToken || '',
+          response.redirectUrl || (APP_BASE_URL + '?' + redirectParams.toString())
+        );
+      } else {
+        showError(response.message || 'Login failed. Please try again.');
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    })
+    .withFailureHandler(function(error) {
+      showError('Connection error. Please try again.');
+      console.error(error);
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    })
+    .handleLogin(opsId);
+}
+
+// السماح بالدخول بالضغط على Enter
+document.getElementById('opsId').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') {
+    login();
+  }
+});
+
+// تركيز على حقل الإدخال عند تحميل الصفحة
+document.getElementById('opsId').addEventListener('input', function() {
+  resetAccessPanel();
+});
+
+document.getElementById('changeAccessBtn').addEventListener('click', function() {
+  document.getElementById('opsId').value = '';
+  resetAccessPanel();
+  document.getElementById('opsId').focus();
+});
+
+window.addEventListener('load', function() {
+  document.getElementById('opsId').focus();
+});
+</script>
+</body>
+</html>
